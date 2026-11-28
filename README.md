@@ -1,10 +1,10 @@
-# Sistema de Aluguel de Jogos de Tabuleiro — Front-end
+# Sistema de Aluguel de Jogos de Tabuleiro — Front-End
 
-Aplicação web para apoiar o gerenciamento de uma locadora de jogos de tabuleiro. Este repositório contém **somente o front-end**: a interface foi construída com Next.js e React e consome uma API separada para autenticação e operações com os dados.
+Aplicação WeB para apoiar o gerenciamento de uma locadora de jogos de tabuleiro inspirada na plataforma "Ludopedia". A interface foi construída com Next.js e React e consome uma API separada para autenticação e operações com os dados. Aplicação referente ao trabalho da P2 da Disciplina de Programação WeB da Universidade Federal de Ciência & Inovação do Rio de Janeiro.
 
 ## Visão geral
 
-O front-end reúne telas para autenticação, consulta do acervo, aluguéis e pagamentos. A interface usa componentes React, estilos em CSS e uma peça de tabuleiro 3D renderizada com Three.js.
+O front-end reúne telas para autenticação, consulta do acervo, aluguéis e pagamentos. A interface usa componentes React, estilos em CSS e uma peça de tabuleiro 3D renderizada com a biblioteca Three.js.
 
 ### Telas presentes neste repositório
 
@@ -20,16 +20,15 @@ O front-end reúne telas para autenticação, consulta do acervo, aluguéis e pa
 | `/pagamentos` | Consulta de pagamentos |
 | `/pagamentos/novo` | Cadastro de pagamento |
 
-As opções de categorias, usuários e avaliações também aparecem na navegação, mas suas telas não estão implementadas neste repositório no momento.
-
 ### Divisão do trabalho
 
 - **Gabriel:** módulos de aluguéis e pagamentos.
-- **Lindsy e Gustavo:** demais módulos do sistema. A divisão entre os dois pode ser combinada pela equipe.
+- **Lindsy:**
+- **Gustavo:**
 
-## O backend é necessário?
+## Importante!
 
-**Para usar o sistema com dados e autenticação, sim.** O backend não está incluído neste repositório e precisa estar disponível para o front-end consultar e enviar informações.
+**Para usar o sistema com dados e autenticação, o repositório back-end (GitHub do Gustavo) será necessário estar baixado na máquina.** O backend não está incluído neste repositório e precisa estar disponível para o front-end consultar e enviar informações.
 
 Por padrão, as chamadas da aplicação esperam a API em **`http://localhost:3000`**. O servidor do front-end usa a porta **3001**. Portanto, no desenvolvimento local, os dois serviços precisam estar rodando ao mesmo tempo:
 
@@ -47,7 +46,7 @@ O endereço do repositório do backend e as instruções para configurar banco d
 Instale no computador:
 
 - **Git**
-- **Node.js 20.9.0 ou superior** (o npm é instalado junto com o Node.js)
+- **Node.js 20.9.0 ou superior + npm**
 - Um navegador atualizado
 - O backend do projeto, caso vá testar as funcionalidades integradas
 
@@ -89,11 +88,7 @@ npm ci
 
 Esse comando instala as versões registradas no `package-lock.json`. É necessário repetir a instalação quando as dependências do projeto forem alteradas.
 
-### 3. Iniciar o backend
-
-Em **outro terminal**, clone o repositório do backend indicado pela equipe e siga as instruções do README dele. Inicie a API na porta `3000` e deixe o processo rodando enquanto usar as funções integradas do front-end.
-
-O comando para iniciar o backend, a configuração do banco de dados e as credenciais de teste dependem daquele repositório; consulte as instruções correspondentes.
+### 3. Iniciar o backend (Repositório do Gustavo)
 
 ### 4. Iniciar o front-end
 
@@ -111,8 +106,6 @@ Quando o Next.js indicar que o servidor está pronto, abra **http://localhost:30
 2. Verifique se o terminal do front-end informa que o servidor de desenvolvimento está pronto na porta `3001`.
 3. Abra `http://localhost:3001`.
 4. Para testar o login e as operações com dados, use uma conta de teste fornecida pela equipe ou configurada no backend.
-
-Cada integrante que for executar o sistema localmente precisa ter o front-end instalado. Se cada pessoa for usar sua própria API local, também precisará obter e iniciar o backend e configurar os requisitos descritos por ele.
 
 ## Comandos disponíveis
 
@@ -164,4 +157,4 @@ Se a API estiver rodando, mas as requisições do navegador forem bloqueadas, co
 
 ## Cuidados com arquivos locais
 
-Dependências instaladas, arquivos de build e arquivos `.env` são locais e não devem ser incluídos em commits. Não compartilhe tokens, senhas ou outras credenciais em arquivos do repositório.
+Dependências instaladas, arquivos de build e arquivos `.env` são locais e não devem ser incluídos em commits. Dicas de segurança: não compartilhe tokens, senhas ou outras credenciais em arquivos do repositório.
