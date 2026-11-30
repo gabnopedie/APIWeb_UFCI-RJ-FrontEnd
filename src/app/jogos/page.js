@@ -7,6 +7,7 @@ import StatusBadge from "@/components/StatusBadge";
 import TabelaPaginada from "@/components/TabelaPaginada";
 import FiltrosJogos from "@/components/jogos/FiltrosJogos";
 import { useJogos } from "@/hooks/useJogos";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function JogosPage() {
   const {
@@ -87,14 +88,18 @@ export default function JogosPage() {
     );
   }
 
+  const { usuario } = useAuth();
+  const isAdmin = usuario?.role === "ADMIN";
   return (
     <main className="recipiente">
       <div className="sobreposicao-conteudo">
         <header className="cabecalho-glass">
           <h1 className="titulo-pagina">Catálogo de jogos</h1>
-          <Link className="botao-novo" href="/jogos/novo">
-            Novo jogo
-          </Link>
+          {isAdmin && (
+            <Link className="botao-novo" href="/jogos/novo">
+              Novo jogo
+            </Link>
+          )}
         </header>
 
         <FiltrosJogos filtros={filtros} aoAlterar={alterarFiltro} />
@@ -112,7 +117,7 @@ export default function JogosPage() {
           paginaAtual={pagina}
           totalPaginas={meta.pages}
           aoMudarPagina={setPagina}
-          renderizarAcoes={renderizarAcoes}
+          renderizarAcoes={isAdmin ? renderizarAcoes : undefined}
         />
 
         <ConfirmDialog
