@@ -304,7 +304,10 @@ main,
   background: var(--cor-dourada);
   border: 1px solid var(--cor-dourada);
   border-radius: 8px;
-  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .botao-novo:hover,
@@ -382,7 +385,9 @@ main,
   color: #ffffff;
   text-decoration: none;
   border-radius: 8px;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
 }
 
 .menu-modulos-dropdown a:hover,
@@ -437,7 +442,10 @@ main,
   border: 1px solid #d2d2d7;
   border-radius: 12px;
   outline: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .entrada-filtro {
@@ -526,7 +534,10 @@ main,
   text-align: center;
   border: 1px solid transparent;
   border-radius: 7px;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 .botao-acao {

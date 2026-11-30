@@ -34,10 +34,16 @@ export default function JogosPage() {
   const colunas = [
     { chave: "nome", titulo: "Jogo" },
     {
+      chave: "complexidade",
+      titulo: "Complexidade",
+      renderizar: (jogo) =>
+        jogo.complexidade != null ? `${jogo.complexidade} / 5` : "-",
+    },
+    {
       chave: "valor_diaria",
       titulo: "Diária",
       renderizar: (jogo) =>
-        jogo.valor_diaria.toLocaleString("pt-BR", {
+        Number(jogo.valor_diaria ?? 0).toLocaleString("pt-BR", {
           style: "currency",
           currency: "BRL",
         }),
