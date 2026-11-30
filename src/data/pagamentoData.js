@@ -1,3 +1,5 @@
+import { OPCOES_FORMA_PAGAMENTO } from "../constants/opcoes";
+
 function formatarData(valor) {
   if (!valor) {
     return "-";
@@ -18,12 +20,19 @@ function formatarValor(valor) {
 
 export function mapearPagamentoParaTela(item) {
   const pagamento = item || {};
+  const metodo =
+    pagamento.forma_pagamento ||
+    pagamento.metodo ||
+    pagamento.metodo_pagamento ||
+    "-";
   return {
     id: pagamento.id,
     aluguelId: pagamento.id_aluguel || pagamento.aluguelId,
     valorFormatado: formatarValor(pagamento.valor),
-    metodo:
-      pagamento.forma_pagamento || pagamento.metodo || pagamento.metodo_pagamento || "-",
+    metodo,
+    metodoFormatado:
+      OPCOES_FORMA_PAGAMENTO.find((opcao) => opcao.valor === metodo)?.rotulo ||
+      metodo,
     status: pagamento.status || "PENDENTE",
     dataPagamentoFormatada: formatarData(
       pagamento.data_pagamento || pagamento.dataPagamento,

@@ -1,7 +1,12 @@
 import Link from "next/link";
 import StatusBadge from "./StatusBadge";
 
-export default function CardAluguel({ aluguel, aoExcluir }) {
+export default function CardAluguel({
+  aluguel,
+  aoExcluir,
+  isAdmin,
+  acaoEmAndamento,
+}) {
   return (
     <article className="cartao-glass">
       <div className="cabecalho-cartao">
@@ -15,17 +20,24 @@ export default function CardAluguel({ aluguel, aoExcluir }) {
       </p>
       <p className="detalhe-texto">Valor: {aluguel.valorTotalFormatado}</p>
       <p className="detalhe-texto">Quantidade: {aluguel.quantidade}</p>
-      <div className="acoes-cartao">
-        <Link
-          className="botao-acao-dourado"
-          href={`/alugueis/${aluguel.id}/estender`}
-        >
-          Prorrogar
-        </Link>
-        <button className="botao-acao-vazado" type="button" onClick={aoExcluir}>
-          Excluir
-        </button>
-      </div>
+      {isAdmin && (
+        <div className="acoes-cartao">
+          <Link
+            className="botao-acao-dourado"
+            href={`/alugueis/${aluguel.id}/estender`}
+          >
+            Prorrogar
+          </Link>
+          <button
+            className="botao-acao-vazado"
+            type="button"
+            onClick={aoExcluir}
+            disabled={acaoEmAndamento}
+          >
+            Excluir
+          </button>
+        </div>
+      )}
     </article>
   );
 }

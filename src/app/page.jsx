@@ -8,6 +8,10 @@ import { modulos } from "../constants/modulos";
 export default function PaginaInicial() {
   const autenticacao = useAuth();
   const [menuAberto, setMenuAberto] = useState(false);
+  const modulosVisiveis = modulos.filter(
+    (modulo) =>
+      !modulo.adminOnly || autenticacao.usuario?.role === "ADMIN",
+  );
 
   function sair() {
     autenticacao.sair();
@@ -66,7 +70,7 @@ export default function PaginaInicial() {
             aria-label="Módulos do sistema"
             hidden={!menuAberto}
           >
-            {modulos.map((modulo) => (
+            {modulosVisiveis.map((modulo) => (
               <Link
                 href={modulo.href}
                 key={modulo.href}

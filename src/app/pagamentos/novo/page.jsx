@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
 import Input from "../../../components/Input";
 import Button from "../../../components/Button";
 import {
@@ -11,8 +12,21 @@ import {
 } from "../../../constants/opcoes";
 import { criarPagamento } from "../../../services/pagamentoService";
 
+function mensagemDaApi(erroApi, alternativa) {
+  const mensagem = erroApi.response?.data?.message;
+  if (typeof mensagem === "string" && mensagem.trim()) {
+    return mensagem;
+  }
+  if (Array.isArray(mensagem) && mensagem.length) {
+    return mensagem.join(" ");
+  }
+  return alternativa;
+}
+
 export default function NovoPagamento() {
   const roteador = useRouter();
+  const { usuario, carregandoAuth } = useAuth();
+  const isAdmin = usuario?.role === "ADMIN";
   const [erro, definirErro] = useState("");
   const [enviando, definirEnviando] = useState(false);
   const [dados, definirDados] = useState({
@@ -40,6 +54,7 @@ export default function NovoPagamento() {
 
   async function submeterFormulario(evento) {
     evento.preventDefault();
+    if (!isAdmin) return;
     const mensagemValidacao = validarFormulario();
     definirErro(mensagemValidacao);
     if (mensagemValidacao) {
@@ -51,17 +66,26 @@ export default function NovoPagamento() {
       await criarPagamento(dados);
       roteador.push("/pagamentos");
     } catch (erroApi) {
-      const status = erroApi.response?.status;
       definirErro(
-        status
-          ? `A API retornou erro ${status}: ${
-              erroApi.response.data?.message || erroApi.message
-            }`
-          : erroApi.message || "Falha ao registrar o pagamento.",
+        mensagemDaApi(erroApi, "Não foi possível registrar este pagamento."),
       );
     } finally {
       definirEnviando(false);
     }
+  }
+
+  if (carregandoAuth) {
+    return <main className="recipiente">Verificando permissões...</main>;
+  }
+
+  if (!isAdmin) {
+    return (
+      <main className="recipiente">
+        <p className="mensagem-erro" role="alert">
+          Acesso restrito. Apenas administradores podem registrar pagamentos.
+        </p>
+      </main>
+    );
   }
 
   return (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
 import CardAluguel from "../../components/CardAluguel";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import FiltroAluguel from "../../components/FiltroAluguel";
@@ -10,11 +11,26 @@ import TabelaPaginada from "../../components/TabelaPaginada";
 import {
   excluirAluguel,
   listarAlugueis,
+  listarAlugueisDoUsuario,
 } from "../../services/aluguelService";
 
 const itensPorPagina = 7;
 
+function mensagemDaApi(erroApi, alternativa) {
+  const mensagem = erroApi.response?.data?.message;
+  if (typeof mensagem === "string" && mensagem.trim()) {
+    return mensagem;
+  }
+  if (Array.isArray(mensagem) && mensagem.length) {
+    return mensagem.join(" ");
+  }
+  return alternativa;
+}
+
 export default function Alugueis() {
+  const { usuario, carregandoAuth } = useAuth();
+  const isAdmin = usuario?.role === "ADMIN";
+  const usuarioId = usuario?.id ?? usuario?.id_usuario;
   const [filtros, definirFiltros] = useState({
     status: "",
     id_usuario: "",
@@ -30,23 +46,30 @@ export default function Alugueis() {
   const [acaoEmAndamento, definirAcaoEmAndamento] = useState(false);
 
   async function carregarAlugueis() {
+    if (carregandoAuth) {
+      return;
+    }
+
     definirCarregando(true);
     definirErro(null);
     try {
-      const resultado = await listarAlugueis(filtros);
+      let resultado;
+      if (isAdmin) {
+        resultado = await listarAlugueis({
+          status: filtros.status,
+        });
+      } else if (usuario?.role === "USER" && usuarioId != null) {
+        resultado = await listarAlugueisDoUsuario(usuarioId);
+      } else {
+        throw new Error("Não foi possível identificar o usuário autenticado.");
+      }
       definirAlugueis(resultado);
     } catch (erroApi) {
-      const status = erroApi.response?.status;
       definirErro({
-        status,
-        message:
-          status === 400
-            ? "Os filtros enviados são inválidos."
-            : status === 404
-              ? "Nenhum aluguel foi encontrado."
-              : status === 500
-                ? "O servidor encontrou um erro ao carregar os aluguéis."
-                : erroApi.message || "Não foi possível carregar os aluguéis.",
+        message: mensagemDaApi(
+          erroApi,
+          "Não foi possível carregar os aluguéis.",
+        ),
       });
     } finally {
       definirCarregando(false);
@@ -55,7 +78,7 @@ export default function Alugueis() {
 
   useEffect(() => {
     carregarAlugueis();
-  }, [filtros]);
+  }, [filtros.status, carregandoAuth, isAdmin, usuario?.role, usuarioId]);
 
   function atualizarFiltro(campo, valor) {
     definirFiltros((anterior) => ({ ...anterior, [campo]: valor }));
@@ -63,14 +86,27 @@ export default function Alugueis() {
   }
 
   const termo = termoBusca.trim().toLowerCase();
-  const resultados = alugueis.filter((aluguel) =>
-    [
+  const resultados = alugueis.filter((aluguel) => {
+    const correspondeBusca = [
       aluguel.id,
       aluguel.jogoNome,
       aluguel.clienteNome,
       aluguel.status,
-    ].some((valor) => String(valor || "").toLowerCase().includes(termo)),
-  );
+    ].some((valor) => String(valor || "").toLowerCase().includes(termo));
+    const correspondeCliente =
+      !isAdmin ||
+      !filtros.id_usuario ||
+      String(aluguel.idUsuario) === filtros.id_usuario;
+    const correspondeJogo =
+      !filtros.id_jogo || String(aluguel.idJogo) === filtros.id_jogo;
+
+    return (
+      correspondeBusca &&
+      correspondeCliente &&
+      correspondeJogo &&
+      (!filtros.status || aluguel.status === filtros.status)
+    );
+  });
   const totalPaginas = Math.max(1, Math.ceil(resultados.length / itensPorPagina));
   const dadosPagina = resultados.slice(
     (paginaAtual - 1) * itensPorPagina,
@@ -78,7 +114,7 @@ export default function Alugueis() {
   );
 
   async function confirmarExclusao() {
-    if (!aluguelParaExcluir) {
+    if (!isAdmin || !aluguelParaExcluir || acaoEmAndamento) {
       return;
     }
     definirAcaoEmAndamento(true);
@@ -90,17 +126,11 @@ export default function Alugueis() {
       }
       await carregarAlugueis();
     } catch (erroApi) {
-      const status = erroApi.response?.status;
       definirErro({
-        status,
-        message:
-          status === 400
-            ? "A solicitação de exclusão do aluguel é inválida."
-            : status === 404
-              ? "O aluguel não existe mais."
-              : status === 500
-                ? "O servidor não conseguiu excluir o aluguel."
-                : erroApi.message || "Não foi possível excluir o aluguel.",
+        message: mensagemDaApi(
+          erroApi,
+          "Não foi possível excluir este aluguel.",
+        ),
       });
       definirAluguelParaExcluir(null);
     } finally {
@@ -134,12 +164,18 @@ export default function Alugueis() {
             </Link>
             <h1 className="titulo-pagina">Contratos de aluguel</h1>
           </div>
-          <Link className="botao-novo" href="/alugueis/novo">
-            Novo contrato
-          </Link>
+          {isAdmin && (
+            <Link className="botao-novo" href="/alugueis/novo">
+              Novo contrato
+            </Link>
+          )}
         </header>
 
-        <FiltroAluguel filtros={filtros} atualizarFiltro={atualizarFiltro} />
+        <FiltroAluguel
+          filtros={filtros}
+          atualizarFiltro={atualizarFiltro}
+          isAdmin={isAdmin}
+        />
         <section className="conteudo-modulo">
           <TabelaPaginada
             colunas={colunas}
@@ -163,13 +199,15 @@ export default function Alugueis() {
                 >
                   Detalhes
                 </button>
-                <button
-                  className="botao-acao-vazado"
-                  type="button"
-                  onClick={() => definirAluguelParaExcluir(aluguel)}
-                >
-                  Excluir
-                </button>
+                {isAdmin && (
+                  <button
+                    className="botao-acao-vazado"
+                    type="button"
+                    onClick={() => definirAluguelParaExcluir(aluguel)}
+                  >
+                    Excluir
+                  </button>
+                )}
               </div>
             )}
           />
@@ -178,18 +216,23 @@ export default function Alugueis() {
               <CardAluguel
                 aluguel={aluguelSelecionado}
                 aoExcluir={() => definirAluguelParaExcluir(aluguelSelecionado)}
+                isAdmin={isAdmin}
+                acaoEmAndamento={acaoEmAndamento}
               />
             </div>
           )}
         </section>
       </div>
-      <ConfirmDialog
-        aberto={Boolean(aluguelParaExcluir)}
-        titulo="Excluir aluguel"
-        mensagem="Deseja realmente excluir este registro?"
-        aoConfirmar={confirmarExclusao}
-        aoCancelar={() => definirAluguelParaExcluir(null)}
-      />
+      {isAdmin && (
+        <ConfirmDialog
+          aberto={Boolean(aluguelParaExcluir)}
+          titulo="Excluir aluguel"
+          mensagem="Deseja realmente excluir este registro?"
+          aoConfirmar={confirmarExclusao}
+          aoCancelar={() => definirAluguelParaExcluir(null)}
+          desabilitado={acaoEmAndamento}
+        />
+      )}
     </main>
   );
 }

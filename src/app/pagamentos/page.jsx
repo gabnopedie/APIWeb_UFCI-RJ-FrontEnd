@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
 import CardPagamento from "../../components/CardPagamento";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import FiltroPagamento from "../../components/FiltroPagamento";
@@ -15,7 +16,20 @@ import {
 
 const itensPorPagina = 7;
 
+function mensagemDaApi(erroApi, alternativa) {
+  const mensagem = erroApi.response?.data?.message;
+  if (typeof mensagem === "string" && mensagem.trim()) {
+    return mensagem;
+  }
+  if (Array.isArray(mensagem) && mensagem.length) {
+    return mensagem.join(" ");
+  }
+  return alternativa;
+}
+
 export default function Pagamentos() {
+  const { usuario, carregandoAuth } = useAuth();
+  const isAdmin = usuario?.role === "ADMIN";
   const [filtros, definirFiltros] = useState({
     status: "",
     forma_pagamento: "",
@@ -25,39 +39,59 @@ export default function Pagamentos() {
   const [pagamentos, definirPagamentos] = useState([]);
   const [carregando, definirCarregando] = useState(true);
   const [erro, definirErro] = useState(null);
+  const [erroAcao, definirErroAcao] = useState(null);
   const [termoBusca, definirTermoBusca] = useState("");
   const [paginaAtual, definirPaginaAtual] = useState(1);
   const [pagamentoSelecionado, definirPagamentoSelecionado] = useState(null);
   const [confirmacao, definirConfirmacao] = useState(null);
   const [acaoEmAndamento, definirAcaoEmAndamento] = useState(false);
 
-  async function carregarPagamentos() {
-    definirCarregando(true);
+  async function carregarPagamentos({
+    silencioso = false,
+    atualizarResultado,
+  } = {}) {
+    if (carregandoAuth || !isAdmin) {
+      return;
+    }
+
+    if (!silencioso) {
+      definirCarregando(true);
+    }
     definirErro(null);
+    if (
+      filtros.startDate &&
+      filtros.endDate &&
+      filtros.startDate > filtros.endDate
+    ) {
+      definirErro({
+        message: "A data inicial não pode ser posterior à data final.",
+      });
+      definirCarregando(false);
+      return;
+    }
+
     try {
       const resultado = await listarPagamentos(filtros);
-      definirPagamentos(resultado);
+      definirPagamentos(
+        atualizarResultado ? atualizarResultado(resultado) : resultado,
+      );
     } catch (erroApi) {
-      const status = erroApi.response?.status;
       definirErro({
-        status,
-        message:
-          status === 400
-            ? "Os filtros enviados são inválidos."
-            : status === 404
-              ? "Nenhum pagamento foi encontrado."
-              : status === 500
-                ? "O servidor encontrou um erro ao carregar os pagamentos."
-                : erroApi.message || "Não foi possível carregar os pagamentos.",
+        message: mensagemDaApi(
+          erroApi,
+          "Não foi possível carregar os pagamentos.",
+        ),
       });
     } finally {
-      definirCarregando(false);
+      if (!silencioso) {
+        definirCarregando(false);
+      }
     }
   }
 
   useEffect(() => {
     carregarPagamentos();
-  }, [filtros]);
+  }, [filtros.startDate, filtros.endDate, carregandoAuth, isAdmin]);
 
   function atualizarFiltro(campo, valor) {
     definirFiltros((anterior) => ({ ...anterior, [campo]: valor }));
@@ -70,8 +104,11 @@ export default function Pagamentos() {
       pagamento.id,
       pagamento.aluguelId,
       pagamento.metodo,
+      pagamento.metodoFormatado,
       pagamento.status,
-    ].some((valor) => String(valor || "").toLowerCase().includes(termo)),
+    ].some((valor) => String(valor || "").toLowerCase().includes(termo)) &&
+    (!filtros.status || pagamento.status === filtros.status) &&
+    (!filtros.forma_pagamento || pagamento.metodo === filtros.forma_pagamento),
   );
   const totalPaginas = Math.max(1, Math.ceil(resultados.length / itensPorPagina));
   const dadosPagina = resultados.slice(
@@ -80,37 +117,48 @@ export default function Pagamentos() {
   );
 
   async function executarAcaoConfirmada() {
-    if (!confirmacao) {
+    if (!isAdmin || !confirmacao || acaoEmAndamento) {
       return;
     }
+    const { acao, pagamento, status } = confirmacao;
     definirAcaoEmAndamento(true);
+    definirErroAcao(null);
     try {
-      if (confirmacao.acao === "excluir") {
-        await excluirPagamento(confirmacao.pagamento.id);
-        if (pagamentoSelecionado?.id === confirmacao.pagamento.id) {
-          definirPagamentoSelecionado(null);
-        }
+      if (acao === "excluir") {
+        await excluirPagamento(pagamento.id);
+        definirPagamentos((anteriores) =>
+          anteriores.filter((item) => item.id !== pagamento.id),
+        );
       } else {
-        await atualizarStatusPagamento(
-          confirmacao.pagamento.id,
-          confirmacao.status,
+        await atualizarStatusPagamento(pagamento.id, status);
+        definirPagamentos((anteriores) =>
+          anteriores.map((item) =>
+            item.id === pagamento.id ? { ...item, status } : item,
+          ),
         );
       }
+      if (pagamentoSelecionado?.id === pagamento.id) {
+        definirPagamentoSelecionado(null);
+      }
       definirConfirmacao(null);
-      await carregarPagamentos();
-    } catch (erroApi) {
-      const status = erroApi.response?.status;
-      definirErro({
-        status,
-        message:
-          status === 400
-            ? "A solicitação para alterar o pagamento é inválida."
-            : status === 404
-              ? "O pagamento não existe mais."
-              : status === 500
-                ? "O servidor não conseguiu atualizar o pagamento."
-                : erroApi.message || "Não foi possível atualizar o pagamento.",
+      await carregarPagamentos({
+        silencioso: true,
+        atualizarResultado: (resultado) =>
+          acao === "excluir"
+            ? resultado.filter((item) => item.id !== pagamento.id)
+            : resultado.map((item) =>
+                item.id === pagamento.id ? { ...item, status } : item,
+              ),
       });
+    } catch (erroApi) {
+      definirErroAcao(
+        mensagemDaApi(
+          erroApi,
+          acao === "excluir"
+            ? "Não foi possível excluir este pagamento."
+            : "Não foi possível alterar este pagamento.",
+        ),
+      );
       definirConfirmacao(null);
     } finally {
       definirAcaoEmAndamento(false);
@@ -121,7 +169,7 @@ export default function Pagamentos() {
     { chave: "id", titulo: "Nº" },
     { chave: "aluguelId", titulo: "Aluguel" },
     { chave: "valorFormatado", titulo: "Valor" },
-    { chave: "metodo", titulo: "Método" },
+    { chave: "metodoFormatado", titulo: "Método" },
     { chave: "dataPagamentoFormatada", titulo: "Data" },
     {
       chave: "status",
@@ -131,6 +179,20 @@ export default function Pagamentos() {
       ),
     },
   ];
+
+  if (carregandoAuth) {
+    return <main className="recipiente">Verificando permissões...</main>;
+  }
+
+  if (!isAdmin) {
+    return (
+      <main className="recipiente">
+        <p className="mensagem-erro" role="alert">
+          Acesso restrito. Apenas administradores podem acessar os pagamentos.
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="recipiente">
@@ -149,10 +211,15 @@ export default function Pagamentos() {
 
         <FiltroPagamento filtros={filtros} atualizarFiltro={atualizarFiltro} />
         <section className="conteudo-modulo">
+          {erroAcao && (
+            <p className="mensagem-erro" role="alert">
+              {erroAcao}
+            </p>
+          )}
           <TabelaPaginada
             colunas={colunas}
             dados={dadosPagina}
-            carregando={carregando || acaoEmAndamento}
+            carregando={carregando}
             erro={erro}
             termoBusca={termoBusca}
             aoMudarBusca={(valor) => {
@@ -175,6 +242,7 @@ export default function Pagamentos() {
                   <button
                     className="botao-acao"
                     type="button"
+                    disabled={acaoEmAndamento}
                     onClick={() =>
                       definirConfirmacao({
                         acao: "status",
@@ -190,6 +258,7 @@ export default function Pagamentos() {
                   <button
                     className="botao-acao-vazado"
                     type="button"
+                    disabled={acaoEmAndamento}
                     onClick={() =>
                       definirConfirmacao({
                         acao: "status",
@@ -201,15 +270,18 @@ export default function Pagamentos() {
                     Estornar
                   </button>
                 )}
-                <button
-                  className="botao-acao-vazado"
-                  type="button"
-                  onClick={() =>
-                    definirConfirmacao({ acao: "excluir", pagamento })
-                  }
-                >
-                  Excluir
-                </button>
+                {["PENDENTE", "CANCELADO"].includes(pagamento.status) && (
+                  <button
+                    className="botao-acao-vazado"
+                    type="button"
+                    disabled={acaoEmAndamento}
+                    onClick={() =>
+                      definirConfirmacao({ acao: "excluir", pagamento })
+                    }
+                  >
+                    Excluir
+                  </button>
+                )}
               </div>
             )}
           />
@@ -217,6 +289,7 @@ export default function Pagamentos() {
             <div className="grade-contratos">
               <CardPagamento
                 pagamento={pagamentoSelecionado}
+                acaoEmAndamento={acaoEmAndamento}
                 aoExcluir={() =>
                   definirConfirmacao({
                     acao: "excluir",
@@ -246,6 +319,7 @@ export default function Pagamentos() {
         }
         aoConfirmar={executarAcaoConfirmada}
         aoCancelar={() => definirConfirmacao(null)}
+        desabilitado={acaoEmAndamento}
       />
     </main>
   );

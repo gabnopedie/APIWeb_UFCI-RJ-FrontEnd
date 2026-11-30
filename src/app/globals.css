@@ -508,7 +508,7 @@ main,
 }
 
 .etiqueta-status[data-status="PAGO"],
-.etiqueta-status[data-status="CONCLUIDO"] {
+.etiqueta-status[data-status="DEVOLVIDO"] {
   color: #d3f0d7;
   background: rgba(35, 105, 57, 0.45);
   border-color: rgba(130, 205, 145, 0.45);
@@ -838,7 +838,7 @@ h6 {
 
 .badge-status[data-status="ATIVO"],
 .badge-status[data-status="PAGO"],
-.badge-status[data-status="CONCLUIDO"] {
+.badge-status[data-status="DEVOLVIDO"] {
   color: #d3f0d7;
   background: rgba(35, 105, 57, 0.45);
   border-color: rgba(130, 205, 145, 0.45);

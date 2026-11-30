@@ -18,6 +18,10 @@ const links = [
 export default function Navbar() {
   const pathname = usePathname();
   const autenticacao = useAuth();
+  const linksVisiveis = links.filter(
+    (link) =>
+      link.href !== "/pagamentos" || autenticacao.usuario?.role === "ADMIN",
+  );
   const [menuAberto, setMenuAberto] = useState(false);
 
   function sair() {
@@ -38,7 +42,7 @@ export default function Navbar() {
         className={`navbar-links${menuAberto ? " navbar-links-aberto" : ""}`}
         id="navbar-links"
       >
-        {links.map((link) => {
+        {linksVisiveis.map((link) => {
           const ativo =
             pathname === link.href ||
             (link.href !== "/" && pathname?.startsWith(`${link.href}/`));
