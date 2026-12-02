@@ -90,7 +90,7 @@ export default function LoginPage() {
           </span>
 
           <h1 className = "titulo-auth">
-            Sistema de Aluguem de Jogos de Tabuleiro
+            Sistema de Aluguel de Jogos de Tabuleiro
           </h1>
 
           <p className = "descricao-auth">
