@@ -16,7 +16,11 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR" className={playfair.variable}>
+    <html 
+      lang="pt-BR" 
+      className={playfair.variable}
+      data-scroll-behavior="smooth"
+    >
       <body>
         <PecaTabuleiro3D />
         <AuthProvider>

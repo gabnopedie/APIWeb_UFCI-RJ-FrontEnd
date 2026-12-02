@@ -1,6 +1,6 @@
-import api from '@/lib/api';
+import api from "@/lib/api";
 
-export async function listarCategorias(filtros = {}, ) {
+export async function listarCategorias(filtros = {}) {
     const params = {};
 
     if (filtros.page) {
@@ -15,16 +15,22 @@ export async function listarCategorias(filtros = {}, ) {
         params.nome = filtros.nome.trim();
     }
 
-    const reposta = await api.get("/categories", {params},);
-    const dados = reposta.data?.data ?? resposta.data;
+    const resposta = await api.get("/categories", {params},);
+    const dados = resposta.data?.data ?? resposta.data;
 
     return Array.isArray(dados) ? dados : [];
 }
 
-export async function criarCategoria(dados,) {
-    const reposta = await api.post("/categories", {nome: dados.nome,},);
+export async function buscarCategoriaPorId(id) {
+    const resposta = await api.get(`/categories/${id}`);
+    
+    return resposta.data;
+}
 
-    return reposta.data;
+export async function criarCategoria(dados) {
+    const resposta = await api.post("/categories", {nome: dados.nome,},);
+
+    return resposta.data;
 }
 
 export async function atualizarCategoria(id, dados,) {

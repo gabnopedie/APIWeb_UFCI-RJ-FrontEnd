@@ -1,6 +1,6 @@
 "use client";
 
-import link from 'next/link';
+import Link from "next/link";
 import {
     useEffect,
     useState,
@@ -44,7 +44,7 @@ export default function Categorias() {
 
             definirCategorias(dados);
         } catch (erroApi) {
-            deinfirErro({
+            definirErro({
                 message: mensagemDaApi(erroApi, "Não foi possível carregar as categorias."),
             });
         } finally {
@@ -95,7 +95,7 @@ export default function Categorias() {
                     <div className="textos-cabecalho-modulo">
 
                         <Link href="/" className="link-voltar">
-                           ← Painel princiapal 
+                           ← Painel principal 
                         </Link>
 
                         <h1 className="titulo-pagina">
@@ -119,8 +119,8 @@ export default function Categorias() {
                         paginaAtual={paginaAtual}
                         totalPaginas={1}
                         aoMudarPagina={definirPaginaAtual}
-                        renderizarAcoes={(categoria,) =>(
-                            <div className="acoeos-cartao">
+                        renderizarAcoes={(categoria) =>(
+                            <div className="acoes-cartao">
 
                                 <Link 
                                     href={`/categorias/${categoria.id}`}

@@ -1117,3 +1117,33 @@ h6 {
     margin-inline: auto;
   }
 }
+
+.animacao-subir {
+  animation: subirSuave 0.6s ease;
+}
+
+.animacao-aparecer {
+  animation: aparecerSuave 0.8s ease;
+}
+
+@keyframes subirSuave {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aparecerSuave {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
