@@ -32,7 +32,38 @@ body {
   isolation: isolate;
   min-height: 100vh;
   color: #ffffff;
-  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-family: var(--font-texto), serif;
+  letter-spacing: .02em;
+}
+
+.titulo-pagina,
+.titulo-path,
+.titulo-marca,
+.cabecalho-auth h2,
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulo), serif;
+}
+
+.subtitulo-auth,
+.subtitulo-marca,
+.rotulo-padrao {
+  font-family: var(--font-texto), sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.tabela-glass table {
+  font-family: var(--font-texto), sans-serif;
+}
+
+.tabela-glass th {
+  font-family: var(--font-titulo), serif;
+  letter-spacing: .04em;
+}
+
+.tabela-glass td {
+  font-family: var(--font-texto), serif;
 }
 
 button,
@@ -40,6 +71,24 @@ input,
 select,
 textarea {
   font: inherit;
+  font-family: var(--font-texto), serif;
+}
+
+.navbar-links a,
+.menu-modulos-dropdown a,
+.link-voltar,
+.botao-novo,
+.botao-acao,
+.botao-acao-vazado,
+.botao-acao-dourado {
+  font-family: var(--font-texto), serif;
+}
+
+p,
+span,
+label,
+td {
+  font-size: 1.02rem;
 }
 
 button,
