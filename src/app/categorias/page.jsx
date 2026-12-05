@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
     useEffect,
+    useMemo,
     useState,
 } from "react";
 import TabelaPaginada from '@/components/TabelaPaginada';
@@ -75,21 +76,28 @@ export default function Categorias() {
         }
     }
 
-    const dadosFiltrados = categorias.filter((categoria) => 
-        categoria.nome ?.toLowerCase().includes(termoBusca.toLowerCase(),),)
-        .sort((a, b) => {
+    const dadosFiltrados = useMemo(() => {
+        return [...categorias].filter((categoria) => categoria.nome ?.toLowerCase().includes(termoBusca.toLowerCase(),),).sort((a, b) => {
             let resultado = 0;
 
-            if(ordenacao === "id" ) {
+            if(ordenacao === "id") {
                 resultado = a.id - b.id;
             }
 
             if(ordenacao === "nome") {
-                resultado = a.nome.localCompare(b.nome, "pt-BR");
+                resultado = String(a.nome || "").toLowerCase().localeCompare(
+                    String(b.nome || "").toLowerCase(), "pt-BR",
+                );
             }
 
             return direcao === "asc" ? resultado : resultado * -1;
         });
+    }, [
+        categorias,
+        termoBusca,
+        ordenacao,
+        direcao
+    ]);
 
     const colunas = [
         {
@@ -145,7 +153,7 @@ export default function Categorias() {
                         <select 
                             className="entrada-filtro"
                             value={ordenacao}
-                            onChange={(e) => definirDirecao(e.target.value,
+                            onChange={(e) => definirOrdenacao(e.target.value,
                             )
                         }
                     >
@@ -164,20 +172,13 @@ export default function Categorias() {
                             Ordem 
                         </label>
 
-                        <select 
-                            className="entrada-filtro"
-                            value={direcao}
-                            onChange={(e) => definirDirecao(e.target.value,
-                            )}
+                        <button 
+                            type="button"
+                            className="botao-acao-vazado botao-direcao"
+                            onClick={() => definirDirecao(direcao === "asc" ? "desc" : "asc")}
                         >
-                            <option vlaue="asc">
-                                Crescente 
-                            </option>
-
-                            <option value="desc">
-                                Decrescente 
-                            </option>
-                        </select>
+                            {direcao === "asc" ? "↑ Crescente" : "↓ Decrescente"}
+                        </button>
                     </div>
                 </section>
 
