@@ -1321,3 +1321,9 @@ h6 {
   color: rgba(255,255,255, .75);
   line-height: 1.7;
 }
+
+.estrelas-avaliacao {
+  color: var(--cor-dourada);
+  font-size: 1.1rem;
+  letter-spacing: .12rem;
+}
