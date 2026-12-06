@@ -20,3 +20,22 @@ export async function buscarUsuario(id) {
   const resposta = await api.get(`/users/${id}`);
   return mapearUsuarioParaTela(resposta.data);
 }
+
+export async function criarUsuario(dados) {
+  const resposta = await api.post("/users", mapearUsuarioParaApi(dados));
+  return mapearUsuarioParaTela(resposta.data);
+}
+
+export async function atualizarUsuario(id, dados) {
+  const resposta = await api.patch(`/users/${id}`, mapearUsuarioParaApi(dados));
+  return mapearUsuarioParaTela(resposta.data);
+}
+
+export async function excluirUsuario(id) {
+  return api.delete(`/users/${id}`);
+}
+
+export async function atualizarMinhaConta(dados) {
+  const resposta = await api.patch("/users/me", mapearUsuarioParaApi(dados));
+  return mapearUsuarioParaTela(resposta.data);
+}
