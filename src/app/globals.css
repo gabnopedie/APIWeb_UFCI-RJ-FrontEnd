@@ -1175,6 +1175,22 @@ h6 {
   animation: aparecerSuave 0.8s ease;
 }
 
+.animacao-categorias {
+  animation: categoriasEntrada .65s ease;
+}
+
+@keyframes categoriasEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}
 @keyframes subirSuave {
   from {
     opacity: 0;
@@ -1195,4 +1211,113 @@ h6 {
   to {
     opacity: 1;
   }
+}
+
+.tabela-glass tbody tr {
+  transition: 
+    background-color .2s ease,
+    transform .2s ease;
+}
+
+.tabela-glass tbody tr:hover {
+  background: rgba(184,134,11, .08);
+
+  transform: translateX(4px);
+}
+
+.contador-categorias {
+  color: rgba(255,255,255, .75);
+  font-size: .95rem;
+}
+
+.grade-estatisticas {
+  display: grid;
+
+  margin-bottom: 1.5rem;
+}
+
+.estatistica-card {
+  text-align: center;
+
+  transition: transform .3s ease,
+              box-shadow .3s ease;
+}
+
+.estatistica-card:hover {
+  transform: translateY(-4px);
+
+  box-shadow: 0 16px 35px rgba(0,0,0, .45);
+}
+
+.estatistica-card h2 {
+  color: var(--cor-dourada);
+
+  font-size: 3rem;
+
+  margin: .3rem 0;
+}
+
+.estatistica-card span {
+  color: rgba(255,255,255, .75);
+
+  text-transform: uppercase;
+
+  letter-spacing: .08em;
+}
+
+.botao-direcao {
+  color: var(--cor-dourada);
+
+  width: 100%;
+
+  min-height: 2.75rem;
+
+  justify-content: center;
+
+  font-weight: 600;
+
+  transition: 
+    transform .2s ease,
+    background-color .2s ease,
+    border-color .2s ease;
+}
+
+.botao-direcao:hover {
+  transform: translateY(-2px);
+}
+
+.estado-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 320px;
+  padding: 2rem;
+  text-align: center;
+  animation: aparecerSuave .6s ease,
+}
+
+.estado-vazio-icone {
+  font-size: 4rem;
+  transition: transform .3s ease;
+}
+
+.estado-vazio:hover
+.estado-vazio-icone {
+  transform:
+    translateY(-5px)
+    scale(1.05);
+}
+
+.estado-vazio-titulo {
+  margin: 0;
+  color: var(--cor-dourada);
+}
+
+.estado-vazio-descricao {
+  max-width: 500px;
+  margin: 0;
+  color: rgba(255,255,255, .75);
+  line-height: 1.7;
 }

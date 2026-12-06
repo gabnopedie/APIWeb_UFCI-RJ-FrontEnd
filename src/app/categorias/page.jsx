@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
     useEffect,
+    useMemo,
     useState,
 } from "react";
 import TabelaPaginada from '@/components/TabelaPaginada';
@@ -10,6 +11,7 @@ import {
     listarCategorias,
     excluirCategoria,
 } from '@/services/categoryService';
+import EstadoVazio from "@/components/EstadoVazio";
 
 function mensagemDaApi(erroApi, alternativa) {
     const mensagem = erroApi.reponse?.data?.message;
@@ -26,6 +28,10 @@ function mensagemDaApi(erroApi, alternativa) {
 }
 
 export default function Categorias() {
+    const [ordenacao, definirOrdenacao] = useState("id");
+
+    const [direcao, definirDirecao] = useState("asc");
+
     const [categorias, definirCategorias] = useState([]);
 
     const [erro, definirErro] = useState(null);
@@ -71,9 +77,28 @@ export default function Categorias() {
         }
     }
 
-    const dadosFiltrados = categorias.filter(
-        (categoria) => categoria.nome?.toLowerCase().includes(termoBusca.toLowerCase(),),
-    );
+    const dadosFiltrados = useMemo(() => {
+        return [...categorias].filter((categoria) => categoria.nome ?.toLowerCase().includes(termoBusca.toLowerCase(),),).sort((a, b) => {
+            let resultado = 0;
+
+            if(ordenacao === "id") {
+                resultado = a.id - b.id;
+            }
+
+            if(ordenacao === "nome") {
+                resultado = String(a.nome || "").toLowerCase().localeCompare(
+                    String(b.nome || "").toLowerCase(), "pt-BR",
+                );
+            }
+
+            return direcao === "asc" ? resultado : resultado * -1;
+        });
+    }, [
+        categorias,
+        termoBusca,
+        ordenacao,
+        direcao
+    ]);
 
     const colunas = [
         {
@@ -108,7 +133,66 @@ export default function Categorias() {
                     </Link>
                 </header>
 
+                <section className="grade-estatisticas animacao-aparecer">
+                    <div className="cartao-glass estatistica-card">
+                        <span>
+                            Categorias cadastradas
+                        </span>
+                        <h2>
+                            {categorias.length}
+                        </h2>
+                    </div>
+                </section>
+
                 <section className="animacao-aparecer">
+                <section className="area-filtros-glass animacao-aparecer">
+                    <div className="grupo-fomrulario">
+                        <label className="rotulo-padrao">
+                            Ordenar por 
+                        </label>
+
+                        <select 
+                            className="entrada-filtro"
+                            value={ordenacao}
+                            onChange={(e) => definirOrdenacao(e.target.value,
+                            )
+                        }
+                    >
+                            <option value="id">
+                                ID
+                            </option>
+
+                            <option value="nome">
+                                Nome
+                            </option>
+                        </select>
+                    </div>
+
+                    <div className="grupo-formulario">
+                        <label className="rotulo-padrao">
+                            Ordem 
+                        </label>
+
+                        <button 
+                            type="button"
+                            className="botao-acao-vazado botao-direcao"
+                            onClick={() => definirDirecao(direcao === "asc" ? "desc" : "asc")}
+                        >
+                            {direcao === "asc" ? "↑ Crescente" : "↓ Decrescente"}
+                        </button>
+                    </div>
+                </section>
+
+                <section className="animacao-categorias">
+                    {!carregando && !erro && categorias.length === 0 ? (
+                        <EstadoVazio
+                            emoji = "🗂️"
+                            titulo="Nenhuma categoria cadastrada"
+                            descricao="Crie a primeira categoria para começar a organizar os jogos do sistema!"
+                            textoBotao="Nova categoria"
+                            href="/categorias/novo"
+                        />
+                    ) : (
                     <TabelaPaginada
                         colunas={colunas}
                         dados={dadosFiltrados}
@@ -139,8 +223,9 @@ export default function Categorias() {
                             </div>
                         )}
                     />
+                    )}
+                </section> 
                 </section>
-
             </div>
         </main>
     );
