@@ -1244,9 +1244,9 @@ h6 {
 }
 
 .estatistica-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
 
-  box-shadow: 0 16px 35px rgba(0,0,0, .45);
+  box-shadow: 0 18px 40px rgba(0,0,0, .45);
 }
 
 .estatistica-card h2 {
@@ -1326,4 +1326,31 @@ h6 {
   color: var(--cor-dourada);
   font-size: 1.1rem;
   letter-spacing: .12rem;
+}
+
+.estrelas-hover {
+  transition:
+    transform .3s ease,
+    text-shadow .2s ease;
+}
+
+.estrelas-hover:hover {
+  transform: scale(1.08);
+  text-shadow: 0 0 10px rgba(184,134,11, .7);
+}
+
+.animacao-reviews {
+  animation: reviewsEntrada .6s ease;
+}
+
+@keyframes reviewsEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

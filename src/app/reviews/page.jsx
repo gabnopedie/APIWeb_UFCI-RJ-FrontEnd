@@ -9,6 +9,7 @@ import {
 import TabelaPaginada from "@/components/TabelaPaginada";
 import EstrelasAvaliacao from "@/components/EstrelasAvaliacao";
 import { listarAvaliacoes } from "@/services/reviewService";
+import EstadoVazio from "@/components/EstadoVazio";
 
 function mensagemApi(erroApi, alternativa) {
     const mensagem = erroApi.response?.data?.message;
@@ -79,7 +80,7 @@ export default function Reviews() {
             let resultado = 0;
             
             if(ordenacao === "id") {
-                resultado == a.id - b.id
+                resultado = a.id - b.id;
             }
 
             if(ordenacao === "nota") {
@@ -150,7 +151,7 @@ export default function Reviews() {
     
     return (
         <main className="recipiente">
-            <div className="sobreposicao-conteudo">
+            <div className="sobreposicao-conteudo animacao-reviews">
                 <header className="cabecalho-glass cabecalho-modulo animacao-subir">
                     <div className="textos-cabecalho-modulo">
                         <Link className="link-voltar" href="/">
@@ -196,10 +197,11 @@ export default function Reviews() {
                             <select
                                 className="entrada-filtro"
                                 value={filtroNota}
-                                onChange={(evento) => definirFiltroNota(
-                                    evento.target.value
-                                )
-                            }
+                                onChange={(evento) => 
+                                    definirFiltroNota(
+                                        evento.target.value
+                                    )
+                                }
                             >
                                 <option value="">
                                     Todas
@@ -230,9 +232,11 @@ export default function Reviews() {
                             <select 
                                 className="entrada-filtro"
                                 value={ordenacao}
-                                onChange={(evento) => definirOrdenacao(
-                                    evento.target.value
-                                )}
+                                onChange={(evento) => 
+                                    definirOrdenacao(
+                                        evento.target.value
+                                    )
+                                }
                             >
                                 <option value="id">
                                     ID 
@@ -257,26 +261,64 @@ export default function Reviews() {
                             <button
                                 type="button"
                                 className="botao-acao-vazado botao-direcao"
-                                onClick={() => definirDirecao(
-                                    direcao === "asc" ? "desc" : "asc"
-                                )}
+                                onClick={() => 
+                                    definirDirecao(
+                                        direcao === "asc" ? "desc" : "asc"
+                                    )
+                                }
                             >
-                                {direcao === "asc" ? "↑ Crescente" : "↓ Decrescente"}
+                                {
+                                direcao === "asc" 
+                                ? "↑ Crescente" 
+                                : "↓ Decrescente"
+                                }
                             </button>
                         </div>
                     </section>
-
-                    <TabelaPaginada
-                        colunas={colunas}
-                        dados={dadosFiltrados}
-                        carregando={carregando}
-                        erro={erro}
-                        termoBusca={termoBusca}
-                        aoMudarBusca={definirTermoBusca}
-                        paginaAtual={paginaAtual}
-                        totalPaginas={1}
-                        aoMudarPagina={definirPaginaAtual}
-                    />
+                     {
+                        !carregando && 
+                        !erro && 
+                        avaliacoes.length === 0 && (
+                             <EstadoVazio 
+                                emoji="⭐"
+                                titulo="Nehuma avaliação cadastrada"
+                                descricao="Seja o primeiro a avaliar! Registre sua opinião sobre os jogos"
+                                textoBotao="Nova Avaliação"
+                                href="/reviews/novo"
+                            />
+                        )    
+                    }
+                    {
+                        !carregando &&
+                        !erro &&
+                        avaliacoes.length > 0 &&
+                        dadosFiltrados.length === 0 && (
+                            <EstadoVazio
+                                emoji="🔍"
+                                titulo="Nenhuma avaliação encontrada"
+                                descricao="Tente alterar os filtros e critérios de busca."
+                            />
+                        )
+                    }
+                    {
+                        (
+                            carregando ||
+                            erro || 
+                            dadosFiltrados.length > 0
+                        ) && (
+                        <TabelaPaginada
+                            colunas={colunas}
+                            dados={dadosFiltrados}
+                            carregando={carregando}
+                            erro={erro}
+                            termoBusca={termoBusca}
+                            aoMudarBusca={definirTermoBusca}
+                            paginaAtual={paginaAtual}
+                            totalPaginas={1}
+                            aoMudarPagina={definirPaginaAtual}
+                            />
+                        )
+                    }
                 </section>
             </div>
         </main>
