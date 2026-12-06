@@ -119,7 +119,7 @@ export default function Alugueis() {
             <div className="grade-contratos">
               <CardAluguel
                 aluguel={aluguelSelecionado}
-                aoExcluir={() => definirAluguelParaExcluir(aluguelSelecionado)}
+                aoExcluir={() => setAluguelParaExcluir(aluguelSelecionado)}
                 isAdmin={isAdmin}
                 acaoEmAndamento={acaoEmAndamento}
               />

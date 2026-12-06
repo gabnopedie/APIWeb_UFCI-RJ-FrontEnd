@@ -108,6 +108,13 @@ export function useAlugueis() {
     setAcaoEmAndamento(true);
     try {
       await excluirAluguel(aluguelParaExcluir.id);
+      if (
+        paginaAtual > 1 &&
+        dadosPagina.length === 1 &&
+        dadosPagina[0].id === aluguelParaExcluir.id
+      ) {
+        setPaginaAtual((atual) => Math.max(atual - 1, 1));
+      }
       setAluguelParaExcluir(null);
       if (aluguelSelecionado?.id === aluguelParaExcluir.id) {
         setAluguelSelecionado(null);

@@ -116,6 +116,13 @@ export function usePagamentos() {
         setPagamentos((atuais) =>
           atuais.filter((item) => item.id !== pagamento.id),
         );
+        if (
+          paginaAtual > 1 &&
+          dadosPagina.length === 1 &&
+          dadosPagina[0].id === pagamento.id
+        ) {
+          setPaginaAtual((atual) => Math.max(atual - 1, 1));
+        }
       } else {
         await atualizarStatusPagamento(pagamento.id, status);
         setPagamentos((atuais) =>
