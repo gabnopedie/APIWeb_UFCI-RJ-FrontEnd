@@ -39,3 +39,9 @@ export async function atualizarMinhaConta(dados) {
   const resposta = await api.patch("/users/me", mapearUsuarioParaApi(dados));
   return mapearUsuarioParaTela(resposta.data);
 }
+
+export async function alterarStatusUsuario(id, ativo) {
+  const acao = ativo ? "activate" : "deactivate";
+  const resposta = await api.patch(`/users/${id}/${acao}`);
+  return mapearUsuarioParaTela(resposta.data);
+}

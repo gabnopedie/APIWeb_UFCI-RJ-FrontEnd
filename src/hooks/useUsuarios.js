@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { excluirUsuario, listarUsuarios } from "@/services/usuarioService";
+import {
+  excluirUsuario,
+  listarUsuarios,
+  alterarStatusUsuario,
+} from "@/services/usuarioService";
 
 export function useUsuarios() {
   const [usuarios, setUsuarios] = useState([]);
@@ -60,6 +64,30 @@ export function useUsuarios() {
     }
   }
 
+  async function alterarStatus(id, ativo) {
+    setErro("");
+
+    try {
+      const usuarioAtualizado = await alterarStatusUsuario(id, ativo);
+
+      setUsuarios((atuais) =>
+        atuais.map((usuario) =>
+          usuario.id === id ? usuarioAtualizado : usuario,
+        ),
+      );
+
+      return true;
+    } catch (falha) {
+      const mensagem = falha.response?.data?.message;
+      setErro(
+        Array.isArray(mensagem)
+          ? mensagem.join(", ")
+          : mensagem || "Não foi possível alterar o status do usuário.",
+      );
+      return false;
+    }
+  }
+
   return {
     usuarios,
     pagina,
@@ -70,5 +98,6 @@ export function useUsuarios() {
     carregando,
     erro,
     remover,
+    alterarStatus,
   };
 }

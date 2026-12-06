@@ -17,6 +17,7 @@ function ConteudoUsuarios() {
     carregando,
     erro,
     remover,
+    alterarStatus,
   } = useUsuarios();
   const [selecionado, setSelecionado] = useState(null);
 
@@ -93,6 +94,15 @@ function ConteudoUsuarios() {
                             onClick={() => setSelecionado(usuario)}
                           >
                             Excluir
+                          </button>
+                          <button
+                            className="botao-acao-vazado"
+                            type="button"
+                            onClick={() =>
+                              alterarStatus(usuario.id, !usuario.ativo)
+                            }
+                          >
+                            {usuario.ativo ? "Desativar" : "Ativar"}
                           </button>
                         </div>
                       </td>
