@@ -1354,3 +1354,14 @@ h6 {
     transform: translateY(0);
   }
 }
+
+.campo-estatico {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: .75rem 1rem;
+  border: 1px solid rgba(255,255,255, .12);
+  border-radius: 12px;
+  background: rgba(255,255,255, .05);
+  color: rgba(255,255,255, .95);
+}

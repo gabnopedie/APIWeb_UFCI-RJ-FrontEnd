@@ -29,3 +29,15 @@ export async function buscarAvaliacaoPorId(id) {
 
     return resposta.data;
 }
+
+export async function criarAvaliacao(dados) {
+    const resposta = await api.post("/reviews", {
+        id_usuario: Number(dados.id_usuario),
+        id_jogo: Number(dados.id_jogo),
+        nota: Number(dados.nota),
+        comentario: dados.comentario || null
+        }
+    );
+
+    return resposta.data;
+}

@@ -108,6 +108,8 @@ export default function Reviews() {
         direcao,
      ]);
 
+    const possuiFiltrosAtivos = termoBusca.trim() !== "" || filtroNota !== "";
+
     const mediaAvaliacoes = avaliacoes.length 
         ? (
             avaliacoes.reduce(
@@ -292,7 +294,7 @@ export default function Reviews() {
                         !carregando &&
                         !erro &&
                         avaliacoes.length > 0 &&
-                        dadosFiltrados.length === 0 && (
+                        dadosFiltrados.length === 0 && possuiFiltrosAtivos && (
                             <EstadoVazio
                                 emoji="🔍"
                                 titulo="Nenhuma avaliação encontrada"
