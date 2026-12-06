@@ -69,7 +69,7 @@ export default function Categorias() {
 
         try {
             await excluirCategoria(id);
-            carregar();
+            await carregar();
         } catch (erroApi) {
             definirErro({
                 message: mensagemDaApi(erroApi, "Não foi possível excluir esta categoria")
@@ -78,21 +78,25 @@ export default function Categorias() {
     }
 
     const dadosFiltrados = useMemo(() => {
-        return [...categorias].filter((categoria) => categoria.nome ?.toLowerCase().includes(termoBusca.toLowerCase(),),).sort((a, b) => {
-            let resultado = 0;
+        return [...categorias]
+            .filter((categoria) => 
+                categoria.nome?.toLowerCase().includes(
+                    termoBusca.toLowerCase(),
+                ),).sort((a, b) => {
+                let resultado = 0;
 
-            if(ordenacao === "id") {
-                resultado = a.id - b.id;
-            }
+                if(ordenacao === "id") {
+                    resultado = a.id - b.id;
+                }
 
-            if(ordenacao === "nome") {
-                resultado = String(a.nome || "").toLowerCase().localeCompare(
-                    String(b.nome || "").toLowerCase(), "pt-BR",
-                );
-            }
+                if(ordenacao === "nome") {
+                    resultado = String(a.nome || "").toLowerCase().localeCompare(
+                        String(b.nome || "").toLowerCase(), "pt-BR",
+                    );
+                }
 
-            return direcao === "asc" ? resultado : resultado * -1;
-        });
+                return direcao === "asc" ? resultado : resultado * -1;
+            });
     }, [
         categorias,
         termoBusca,
@@ -146,7 +150,7 @@ export default function Categorias() {
 
                 <section className="animacao-aparecer">
                 <section className="area-filtros-glass animacao-aparecer">
-                    <div className="grupo-fomrulario">
+                    <div className="grupo-formulario">
                         <label className="rotulo-padrao">
                             Ordenar por 
                         </label>
@@ -214,7 +218,7 @@ export default function Categorias() {
                                 </Link>
 
                                 <button 
-                                    typeof="button" 
+                                    type="button" 
                                     className="botao-acao-vazado"
                                     onClick={() => remover(categoria.id)}
                                 >
