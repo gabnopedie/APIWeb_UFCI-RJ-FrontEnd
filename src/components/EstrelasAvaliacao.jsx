@@ -6,7 +6,7 @@ export default function EstrelasAvaliacao({nota = 0}) {
     }
 
     return (
-        <span className="estrelas-avaliacao">
+        <span className="estrelas-avaliacao estlas-hover">
             {estrelas.join("")}
         </span>
     );
