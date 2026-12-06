@@ -13,6 +13,7 @@ const links = [
   { href: "/alugueis", titulo: "Aluguéis" },
   { href: "/pagamentos", titulo: "Pagamentos" },
   { href: "/reviews", titulo: "Avaliações" },
+  { href: "/conta", titulo: "Minha conta" },
 ];
 
 export default function Navbar() {
@@ -29,6 +30,11 @@ export default function Navbar() {
     return null;
   }
 
+  const linksVisiveis = links.filter(
+    (link) =>
+      link.href !== "/usuarios" || autenticacao.usuario?.role === "ADMIN",
+  );
+
   return (
     <nav
       className="navbar-glass navbar-interna"
@@ -38,7 +44,7 @@ export default function Navbar() {
         className={`navbar-links${menuAberto ? " navbar-links-aberto" : ""}`}
         id="navbar-links"
       >
-        {links.map((link) => {
+        {linksVisiveis.map((link) => {
           const ativo =
             pathname === link.href ||
             (link.href !== "/" && pathname?.startsWith(`${link.href}/`));
