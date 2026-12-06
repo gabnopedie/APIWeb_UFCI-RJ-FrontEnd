@@ -8,40 +8,40 @@ import { modulos } from "../constants/modulos";
 export default function PaginaInicial() {
   const autenticacao = useAuth();
   const [menuAberto, setMenuAberto] = useState(false);
-  const modulosVisiveis = modulos.filter(
-    (modulo) =>
-      !modulo.adminOnly || autenticacao.usuario?.role === "ADMIN",
-  );
+
+  const perfil = autenticacao.usuario?.role;
+
+  const modulosVisiveis = modulos.flatMap((modulo) => {
+    if (modulo.adminOnly && perfil !== "ADMIN") {
+      return [];
+    }
+
+    if (modulo.href === "/usuarios") {
+      if (perfil === "ADMIN") {
+        return [modulo];
+      }
+
+      if (perfil === "USER") {
+        return [
+          {
+            ...modulo,
+            href: "/conta",
+            titulo: "Minha conta",
+            descricao: "Dados da conta",
+          },
+        ];
+      }
+
+      return [];
+    }
+
+    return [modulo];
+  });
 
   function sair() {
     autenticacao.sair();
     window.location.href = "/login";
   }
-
-  const modulosVisiveis = modulos.flatMap((modulo) => {
-    const perfil = autenticacao.usuario?.role;
-
-    if (modulo.href !== "/usuarios") {
-      return [modulo];
-    }
-
-    if (perfil === "ADMIN") {
-      return [modulo];
-    }
-
-    if (perfil === "USER") {
-      return [
-        {
-          ...modulo,
-          href: "/conta",
-          titulo: "Minha conta",
-          descricao: "Dados da conta",
-        },
-      ];
-    }
-
-    return [];
-  });
 
   return (
     <main className="pagina-inicial">
