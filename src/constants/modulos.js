@@ -23,6 +23,7 @@ export const modulos = [
     href: "/pagamentos",
     titulo: "Pagamentos",
     descricao: "Gestão financeira",
+    adminOnly: true,
   },
   {
     href: "/reviews",

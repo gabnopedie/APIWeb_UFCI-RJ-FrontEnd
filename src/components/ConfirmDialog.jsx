@@ -4,6 +4,7 @@ export default function ConfirmDialog({
   mensagem,
   aoConfirmar,
   aoCancelar,
+  desabilitado = false,
 }) {
   if (!aberto) {
     return null;
@@ -20,10 +21,20 @@ export default function ConfirmDialog({
         <h2 id="titulo-confirmacao">{titulo}</h2>
         <p>{mensagem}</p>
         <div className="acoes-cartao">
-          <button className="botao-acao-vazado" type="button" onClick={aoCancelar}>
+          <button
+            className="botao-acao-vazado"
+            type="button"
+            onClick={aoCancelar}
+            disabled={desabilitado}
+          >
             Cancelar
           </button>
-          <button className="botao-acao" type="button" onClick={aoConfirmar}>
+          <button
+            className="botao-acao"
+            type="button"
+            onClick={aoConfirmar}
+            disabled={desabilitado}
+          >
             Confirmar
           </button>
         </div>

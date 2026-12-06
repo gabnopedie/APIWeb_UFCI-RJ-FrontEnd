@@ -24,6 +24,8 @@ export function mapearAluguelParaTela(item) {
 
   return {
     id: aluguel.id,
+    idUsuario: cliente.id ?? cliente.id_usuario ?? aluguel.id_usuario,
+    idJogo: jogo.id ?? jogo.id_jogo ?? aluguel.id_jogo,
     jogoNome: jogo.nome || aluguel.jogoNome || aluguel.id_jogo || "-",
     clienteNome:
       cliente.nome || aluguel.clienteNome || aluguel.id_usuario || "-",

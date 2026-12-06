@@ -1,13 +1,13 @@
 export const STATUS_ALUGUEL = {
   ATIVO: "ATIVO",
-  CONCLUIDO: "CONCLUIDO",
+  DEVOLVIDO: "DEVOLVIDO",
   ATRASADO: "ATRASADO",
   CANCELADO: "CANCELADO",
 };
 
 export const OPCOES_STATUS_ALUGUEL = [
   { valor: STATUS_ALUGUEL.ATIVO, rotulo: "Ativo" },
-  { valor: STATUS_ALUGUEL.CONCLUIDO, rotulo: "Concluído" },
+  { valor: STATUS_ALUGUEL.DEVOLVIDO, rotulo: "Devolvido" },
   { valor: STATUS_ALUGUEL.ATRASADO, rotulo: "Atrasado" },
   { valor: STATUS_ALUGUEL.CANCELADO, rotulo: "Cancelado" },
 ];
@@ -33,7 +33,7 @@ export const FORMAS_PAGAMENTO = {
 
 export const OPCOES_FORMA_PAGAMENTO = [
   { valor: FORMAS_PAGAMENTO.PIX, rotulo: "Pix" },
-  { valor: FORMAS_PAGAMENTO.CARTAO_CREDITO, rotulo: "Cartão de crédito" },
-  { valor: FORMAS_PAGAMENTO.CARTAO_DEBITO, rotulo: "Cartão de débito" },
+  { valor: FORMAS_PAGAMENTO.CARTAO_CREDITO, rotulo: "Cartão de Crédito" },
+  { valor: FORMAS_PAGAMENTO.CARTAO_DEBITO, rotulo: "Cartão de Débito" },
   { valor: FORMAS_PAGAMENTO.DINHEIRO, rotulo: "Dinheiro" },
 ];

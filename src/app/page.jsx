@@ -8,6 +8,10 @@ import { modulos } from "../constants/modulos";
 export default function PaginaInicial() {
   const autenticacao = useAuth();
   const [menuAberto, setMenuAberto] = useState(false);
+  const modulosVisiveis = modulos.filter(
+    (modulo) =>
+      !modulo.adminOnly || autenticacao.usuario?.role === "ADMIN",
+  );
 
   function sair() {
     autenticacao.sair();

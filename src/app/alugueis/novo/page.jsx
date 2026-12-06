@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
 import Input from "../../../components/Input";
 import Button from "../../../components/Button";
 import { criarAluguel } from "../../../services/aluguelService";
@@ -15,15 +16,55 @@ function dataHoje() {
   return `${ano}-${mes}-${dia}`;
 }
 
+function dataMaxima() {
+  const data = new Date();
+  data.setFullYear(data.getFullYear() + 1);
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
+function dataDevolucaoValida(valor) {
+  if (typeof valor !== "string") {
+    return false;
+  }
+  const correspondencia = valor.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!correspondencia) {
+    return false;
+  }
+  const ano = Number(correspondencia[1]);
+  const mes = Number(correspondencia[2]);
+  const dia = Number(correspondencia[3]);
+  const data = new Date(Date.UTC(ano, mes - 1, dia));
+  return (
+    data.getUTCFullYear() === ano &&
+    data.getUTCMonth() === mes - 1 &&
+    data.getUTCDate() === dia
+  );
+}
+
+function mensagemDaApi(erroApi, alternativa) {
+  const mensagem = erroApi.response?.data?.message;
+  if (typeof mensagem === "string" && mensagem.trim()) {
+    return mensagem;
+  }
+  if (Array.isArray(mensagem) && mensagem.length) {
+    return mensagem.join(" ");
+  }
+  return alternativa;
+}
+
 export default function NovoAluguel() {
   const roteador = useRouter();
+  const { usuario, carregandoAuth } = useAuth();
+  const isAdmin = usuario?.role === "ADMIN";
   const [erro, definirErro] = useState("");
   const [enviando, definirEnviando] = useState(false);
   const [dados, definirDados] = useState({
     id_usuario: "",
     id_jogo: "",
     quantidade: 1,
-    data_inicio: dataHoje(),
     data_prevista_devolucao: "",
     local: false,
     observacoes: "",
@@ -44,22 +85,20 @@ export default function NovoAluguel() {
     ) {
       return "IDs e quantidade devem ser maiores que zero.";
     }
-    const dataInicio = new Date(`${dados.data_inicio}T00:00:00`);
-    const dataFim = new Date(`${dados.data_prevista_devolucao}T00:00:00`);
+    const dataDevolucao = dados.data_prevista_devolucao;
     if (
-      Number.isNaN(dataInicio.getTime()) ||
-      Number.isNaN(dataFim.getTime())
+      !dataDevolucaoValida(dataDevolucao) ||
+      dataDevolucao < dataHoje() ||
+      dataDevolucao > dataMaxima()
     ) {
-      return "Informe datas válidas para o aluguel.";
-    }
-    if (dataFim < dataInicio) {
-      return "A data final não pode ser anterior à data inicial.";
+      return "Informe uma data de devolução válida a partir de hoje.";
     }
     return "";
   }
 
   async function submeterFormulario(evento) {
     evento.preventDefault();
+    if (!isAdmin) return;
     const mensagemValidacao = validarFormulario();
     definirErro(mensagemValidacao);
     if (mensagemValidacao) {
@@ -70,24 +109,32 @@ export default function NovoAluguel() {
     try {
       await criarAluguel({
         ...dados,
-        data_inicio: new Date(`${dados.data_inicio}T00:00:00`).toISOString(),
         data_prevista_devolucao: new Date(
           `${dados.data_prevista_devolucao}T00:00:00`,
         ).toISOString(),
       });
       roteador.push("/alugueis");
     } catch (erroApi) {
-      const status = erroApi.response?.status;
       definirErro(
-        status
-          ? `A API retornou erro ${status}: ${
-              erroApi.response.data?.message || erroApi.message
-            }`
-          : erroApi.message || "Falha ao registrar o contrato.",
+        mensagemDaApi(erroApi, "Não foi possível registrar este aluguel."),
       );
     } finally {
       definirEnviando(false);
     }
+  }
+
+  if (carregandoAuth) {
+    return <main className="recipiente">Verificando permissões...</main>;
+  }
+
+  if (!isAdmin) {
+    return (
+      <main className="recipiente">
+        <p className="mensagem-erro" role="alert">
+          Acesso restrito. Apenas administradores podem criar aluguéis.
+        </p>
+      </main>
+    );
   }
 
   return (
@@ -103,7 +150,17 @@ export default function NovoAluguel() {
         </header>
 
         <section className="conteudo-modulo">
-          <form className="formulario-glass" onSubmit={submeterFormulario}>
+          <form
+            className="formulario-glass"
+            onSubmit={submeterFormulario}
+            onInvalidCapture={(evento) => {
+              if (evento.target.type === "date") {
+                definirErro(
+                  "Informe uma data de devolução válida a partir de hoje.",
+                );
+              }
+            }}
+          >
             <div className="linha-grade">
               <Input
                 label="ID do cliente *"
@@ -138,20 +195,13 @@ export default function NovoAluguel() {
                 }
                 required
               />
-              <Input
-                label="Data de início *"
-                type="date"
-                value={dados.data_inicio}
-                onChange={(evento) =>
-                  atualizarCampo("data_inicio", evento.target.value)
-                }
-                required
-              />
             </div>
 
             <Input
               label="Devolução prevista *"
               type="date"
+              min={dataHoje()}
+              max={dataMaxima()}
               value={dados.data_prevista_devolucao}
               onChange={(evento) =>
                 atualizarCampo("data_prevista_devolucao", evento.target.value)

@@ -2,7 +2,11 @@ import Input from "./Input";
 import { OPCOES_STATUS_ALUGUEL } from "../constants/opcoes";
 import StatusBadge from "./StatusBadge";
 
-export default function FiltroAluguel({ filtros, atualizarFiltro }) {
+export default function FiltroAluguel({
+  filtros,
+  atualizarFiltro,
+  isAdmin,
+}) {
   return (
     <section
       className="area-filtros-glass filtros-alugueis"
@@ -24,12 +28,16 @@ export default function FiltroAluguel({ filtros, atualizarFiltro }) {
           </option>
         ))}
       </select>
-      <Input
-        type="number"
-        placeholder="ID do cliente"
-        value={filtros.id_usuario}
-        onChange={(evento) => atualizarFiltro("id_usuario", evento.target.value)}
-      />
+      {isAdmin && (
+        <Input
+          type="number"
+          placeholder="ID do cliente"
+          value={filtros.id_usuario}
+          onChange={(evento) =>
+            atualizarFiltro("id_usuario", evento.target.value)
+          }
+        />
+      )}
       <Input
         type="number"
         placeholder="ID do jogo"
