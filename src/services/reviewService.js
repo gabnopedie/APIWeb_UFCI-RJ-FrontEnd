@@ -41,3 +41,16 @@ export async function criarAvaliacao(dados) {
 
     return resposta.data;
 }
+
+export async function atualizarAvaliacao(id, dados) {
+    const resposta = await api.patch(`/reviews/${id}`, {
+        nota: Number(dados.nota),
+        comentario: dados.comentario,
+    });
+
+    return resposta.data;
+}
+
+export async function excluirAvaliacao(id) {
+    return api.delete(`/reviews/${id}`);
+}

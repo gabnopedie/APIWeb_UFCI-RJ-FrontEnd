@@ -10,6 +10,8 @@ import TabelaPaginada from "@/components/TabelaPaginada";
 import EstrelasAvaliacao from "@/components/EstrelasAvaliacao";
 import { listarAvaliacoes } from "@/services/reviewService";
 import EstadoVazio from "@/components/EstadoVazio";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import { excluirAvaliacao } from "@/services/reviewService";
 
 function mensagemApi(erroApi, alternativa) {
     const mensagem = erroApi.response?.data?.message;
@@ -34,6 +36,8 @@ export default function Reviews() {
     const [ordenacao, definirOrdenacao] = useState("id");
     const [direcao, definirDirecao] = useState("desc");
     const [filtroNota, definirFiltroNota] = useState("");
+    const [avaliacaoSelecionada, definirAvaliacaoSelecionada] = useState(null);
+    const [excluindo, definirExcluindo] = useState(false);
 
     useEffect(() => {
         carregar();
@@ -52,6 +56,28 @@ export default function Reviews() {
             });
         } finally {
             definirCarregando(false);
+        }
+    }
+
+    async function confirmarExclusao() {
+        if(!avaliacaoSelecionada) {
+            return;
+        }
+
+        try {
+            definirExcluindo(true);
+
+            await excluirAvaliacao(avaliacaoSelecionada.id);
+
+            definirAvaliacaoSelecionada(null);
+
+            carregar();
+        } catch(erroApi) {
+            definirErro({
+                message: mensagemApi(erroApi, "Não foi possível excluir a avaliação")
+            });
+        } finally {
+            definirExcluindo(false);
         }
     }
 
@@ -318,11 +344,38 @@ export default function Reviews() {
                             paginaAtual={paginaAtual}
                             totalPaginas={1}
                             aoMudarPagina={definirPaginaAtual}
+                            renderizarAcoes={(avaliacao) => (
+                                <div className="acoes-cartao">
+                                    <Link 
+                                        href={`/reviews/${avaliacao.id}`}
+                                        className="botao-acao-vazado"
+                                    >
+                                        Editar
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        className="botao-acao-vazado"
+                                        onClick={() => 
+                                            definirAvaliacaoSelecionada(avaliacao)
+                                        }
+                                    >
+                                        Excluir
+                                    </button>
+                                </div>
+                            )}
                             />
                         )
                     }
                 </section>
             </div>
+            <ConfirmDialog 
+                aberto={!!avaliacaoSelecionada}
+                titulo="Excluir avaliação"
+                mensagem={avaliacaoSelecionada ? `Deseja realmente excluir a avaliação do jogo ?"${avaliacaoSelecionada.jogo?.nome}"?` : ""}
+                aoCancelar={() => definirAvaliacaoSelecionada(null)}
+                aoConfirmar={confirmarExclusao}
+                desabilitado={excluindo}
+            />
         </main>
     )
 }
