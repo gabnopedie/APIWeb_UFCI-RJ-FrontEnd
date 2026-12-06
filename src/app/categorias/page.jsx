@@ -14,7 +14,7 @@ import {
 import EstadoVazio from "@/components/EstadoVazio";
 
 function mensagemDaApi(erroApi, alternativa) {
-    const mensagem = erroApi.reponse?.data?.message;
+    const mensagem = erroApi.response?.data?.message;
 
     if (typeof mensagem === "string" && mensagem.trim()) {
         return mensagem;
