@@ -26,6 +26,7 @@ api.interceptors.response.use(
     ) {
       window.localStorage.removeItem("token");
       window.localStorage.removeItem("token_ufci");
+      window.localStorage.removeItem("usuario");
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";
       }
