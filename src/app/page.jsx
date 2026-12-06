@@ -8,10 +8,35 @@ import { modulos } from "../constants/modulos";
 export default function PaginaInicial() {
   const autenticacao = useAuth();
   const [menuAberto, setMenuAberto] = useState(false);
-  const modulosVisiveis = modulos.filter(
-    (modulo) =>
-      !modulo.adminOnly || autenticacao.usuario?.role === "ADMIN",
-  );
+
+  const perfil = autenticacao.usuario?.role;
+
+  const modulosVisiveis = modulos.flatMap((modulo) => {
+    if (modulo.adminOnly && perfil !== "ADMIN") {
+      return [];
+    }
+
+    if (modulo.href === "/usuarios") {
+      if (perfil === "ADMIN") {
+        return [modulo];
+      }
+
+      if (perfil === "USER") {
+        return [
+          {
+            ...modulo,
+            href: "/conta",
+            titulo: "Minha conta",
+            descricao: "Dados da conta",
+          },
+        ];
+      }
+
+      return [];
+    }
+
+    return [modulo];
+  });
 
   function sair() {
     autenticacao.sair();
@@ -30,7 +55,9 @@ export default function PaginaInicial() {
           <button
             className="menu-modulos-toggle botao-acao-vazado"
             type="button"
-            aria-label={menuAberto ? "Fechar menu principal" : "Abrir menu principal"}
+            aria-label={
+              menuAberto ? "Fechar menu principal" : "Abrir menu principal"
+            }
             aria-expanded={menuAberto}
             aria-controls="menu-modulos-inicial"
             onClick={() => setMenuAberto((aberto) => !aberto)}

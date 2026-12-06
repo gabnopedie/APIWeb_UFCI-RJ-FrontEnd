@@ -13,15 +13,13 @@ const links = [
   { href: "/alugueis", titulo: "Aluguéis" },
   { href: "/pagamentos", titulo: "Pagamentos" },
   { href: "/reviews", titulo: "Avaliações" },
+  { href: "/conta", titulo: "Minha conta" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const autenticacao = useAuth();
-  const linksVisiveis = links.filter(
-    (link) =>
-      link.href !== "/pagamentos" || autenticacao.usuario?.role === "ADMIN",
-  );
+
   const [menuAberto, setMenuAberto] = useState(false);
 
   function sair() {
@@ -32,6 +30,12 @@ export default function Navbar() {
   if (pathname === "/") {
     return null;
   }
+
+  const linksVisiveis = links.filter(
+    (link) =>
+      !["/usuarios", "/pagamentos"].includes(link.href) ||
+      autenticacao.usuario?.role === "ADMIN",
+  );
 
   return (
     <nav
