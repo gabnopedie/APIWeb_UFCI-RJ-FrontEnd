@@ -36,6 +36,30 @@ export function useUsuarios() {
     carregar();
   }, [carregar]);
 
+  async function remover(id) {
+    setErro("");
+
+    try {
+      await excluirUsuario(id);
+
+      if (usuarios.length === 1 && pagina > 1) {
+        setPagina((atual) => atual - 1);
+      } else {
+        await carregar();
+      }
+
+      return true;
+    } catch (falha) {
+      const mensagem = falha.response?.data?.message;
+      setErro(
+        Array.isArray(mensagem)
+          ? mensagem.join(", ")
+          : mensagem || "Não foi possível excluir o usuário.",
+      );
+      return false;
+    }
+  }
+
   return {
     usuarios,
     pagina,
