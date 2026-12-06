@@ -11,6 +11,7 @@ import {
     listarCategorias,
     excluirCategoria,
 } from '@/services/categoryService';
+import EstadoVazio from "@/components/EstadoVazio";
 
 function mensagemDaApi(erroApi, alternativa) {
     const mensagem = erroApi.reponse?.data?.message;
@@ -183,7 +184,16 @@ export default function Categorias() {
                 </section>
 
                 <section className="animacao-categorias">
-                     <TabelaPaginada
+                    {!carregando && !erro && categorias.length === 0 ? (
+                        <EstadoVazio
+                            emoji = "🗂️"
+                            titulo="Nenhuma categoria cadastrada"
+                            descricao="Crie a primeira categoria para começar a organizar os jogos do sistema!"
+                            textoBotao="Nova categoria"
+                            href="/categorias/novo"
+                        />
+                    ) : (
+                    <TabelaPaginada
                         colunas={colunas}
                         dados={dadosFiltrados}
                         carregando={carregando}
@@ -213,6 +223,7 @@ export default function Categorias() {
                             </div>
                         )}
                     />
+                    )}
                 </section> 
                 </section>
             </div>
