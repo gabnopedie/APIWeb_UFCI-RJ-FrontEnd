@@ -63,7 +63,7 @@ export default function NovaAvaliacao() {
 
             roteador.push("/reviews");
         } catch(erroApi) {
-            definirErro(mensagemApi(erroApi, "Não foi possível criar a avaliação"));
+            definirErro(mensagemDaApi(erroApi, "Não foi possível criar a avaliação"));
         } finally {
             definirEnviando(false);
         }
