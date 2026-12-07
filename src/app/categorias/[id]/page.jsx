@@ -13,6 +13,7 @@ import {
     buscarCategoriaPorId,
     atualizarCategoria,
  } from "@/services/categoryService";
+import { useAuth } from "@/contexts/AuthContext";
 
  function mensagemDaApi(erroApi, alternativa) {
     const mensagem = erroApi.reponse?.data?.message;
@@ -33,15 +34,21 @@ import {
  }) {
     const { id } = use(params);
     const roteador = useRouter();
-    
+    const { usuario } = useAuth();
+
     const [nome, definirNome] = useState("");
     const [erro, definirErro] = useState("");
     const [carregando, definirCarregando] = useState(true);
     const [enviando, definirEnviando] = useState(false);
 
     useEffect(() => {
-        carregarCategoria();
-    }, []);
+        if(usuario && usuario.role !== "ADMIN") {
+            roteador.push("/categorias");
+        }
+    }, [
+        usuario,
+        roteador,
+    ]);
 
     async function carregarCategoria() {
         try {

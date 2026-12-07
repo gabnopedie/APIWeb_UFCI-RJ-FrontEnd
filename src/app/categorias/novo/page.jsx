@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Input from '@/components/Input';
 import Button from '@/components/Button';
 import { criarCategoria } from '@/services/categoryService';
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
 function mensagemDaApi(erroApi, alternativa) {
     const mensagem = erroApi.response?.data?.message;
@@ -23,11 +25,21 @@ function mensagemDaApi(erroApi, alternativa) {
 
 export default function NovaCategoria() {
     const roteador = useRouter();
+    const { usuario } = useAuth();
 
     const [nome, definirNome] = useState("");
     const [erro, definirErro] = useState("");
     const [enviando, definirEnviando] = useState(false);
 
+    useEffect(() => {
+        if(usuario && usuario.role !== "ADMIN") {
+            roteador.push("/categorias");
+        }
+    }, [
+        usuario,
+        roteador,
+    ]);
+    
     async function submeterFormulario(evento) {
         evento.preventDefault();
 

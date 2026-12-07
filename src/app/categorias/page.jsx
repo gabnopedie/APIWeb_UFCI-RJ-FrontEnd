@@ -12,6 +12,7 @@ import {
     excluirCategoria,
 } from '@/services/categoryService';
 import EstadoVazio from "@/components/EstadoVazio";
+import { useAuth } from "@/contexts/AuthContext";
 
 function mensagemDaApi(erroApi, alternativa) {
     const mensagem = erroApi.response?.data?.message;
@@ -29,18 +30,15 @@ function mensagemDaApi(erroApi, alternativa) {
 
 export default function Categorias() {
     const [ordenacao, definirOrdenacao] = useState("id");
-
     const [direcao, definirDirecao] = useState("asc");
-
     const [categorias, definirCategorias] = useState([]);
-
     const [erro, definirErro] = useState(null);
-
     const [carregando, definirCarregando] = useState(true);
-
     const [paginaAtual, definirPaginaAtual] = useState(1);
-
     const [termoBusca, definirTermoBusca] = useState("");
+
+    const { usuario } = useAuth();
+    const ehAdmin = usuario?.role === 'ADMIN';
 
     async function carregar() {
         try {
@@ -131,10 +129,13 @@ export default function Categorias() {
                             Categorias
                         </h1>
                     </div>
-
-                    <Link href="/categorias/novo" className="botao-novo">
-                        Nova Categoria
-                    </Link>
+                    {
+                        ehAdmin && (
+                        <Link href="/categorias/novo" className="botao-novo">
+                            Nova Categoria
+                        </Link>
+                        )
+                    }
                 </header>
 
                 <section className="grade-estatisticas animacao-aparecer">
@@ -208,6 +209,7 @@ export default function Categorias() {
                         totalPaginas={1}
                         aoMudarPagina={definirPaginaAtual}
                         renderizarAcoes={(categoria) =>(
+                            ehAdmin && (
                             <div className="acoes-cartao">
 
                                 <Link 
@@ -225,6 +227,7 @@ export default function Categorias() {
                                     Excluir
                                 </button>
                             </div>
+                            )
                         )}
                     />
                     )}
