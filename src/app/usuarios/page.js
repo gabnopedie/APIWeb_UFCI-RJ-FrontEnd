@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import EstadoVazio from "@/components/EstadoVazio";
 import AdminOnly from "@/components/usuarios/AdminOnly";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { useUsuarios } from "@/hooks/useUsuarios";
@@ -58,7 +59,23 @@ function ConteudoUsuarios() {
             </p>
           )}
           {!carregando && !erro && usuarios.length === 0 && (
-            <p className="texto-vazio">Nenhum usuário encontrado.</p>
+            <EstadoVazio
+              emoji={busca.trim() ? "🔍" : "👥"}
+              titulo={
+                busca.trim()
+                  ? "Nenhum usuário encontrado"
+                  : "Nenhum usuário cadastrado"
+              }
+              descricao={
+                busca.trim()
+                  ? "Tente buscar por outro nome."
+                  : "Cadastre um usuário para começar."
+              }
+              {...(!busca.trim() && {
+                textoBotao: "Criar usuário",
+                href: "/usuarios/novo",
+              })}
+            />
           )}
 
           {!carregando && !erro && usuarios.length > 0 && (

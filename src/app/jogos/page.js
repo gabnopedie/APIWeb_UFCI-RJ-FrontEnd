@@ -118,6 +118,11 @@ export default function JogosPage() {
           totalPaginas={meta.pages}
           aoMudarPagina={setPagina}
           renderizarAcoes={isAdmin ? renderizarAcoes : undefined}
+          estadoVazio={{
+            emoji: "🔍",
+            titulo: "Nenhumm jogo encontrado",
+            descricao: "Tente alterar o termo pesquisado ou os filtros.",
+          }}
         />
 
         <ConfirmDialog

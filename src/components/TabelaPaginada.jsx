@@ -1,3 +1,4 @@
+import EstadoVazio from "@/components/EstadoVazio";
 export default function TabelaPaginada({
   colunas,
   dados,
@@ -9,6 +10,7 @@ export default function TabelaPaginada({
   totalPaginas,
   aoMudarPagina,
   renderizarAcoes,
+  estadoVazio,
 }) {
   const listaVazia = !carregando && !erro && dados.length === 0;
   const numeroPaginas = Math.max(totalPaginas || 1, 1);
@@ -33,11 +35,14 @@ export default function TabelaPaginada({
           {erro.status ? ` (status ${erro.status})` : ""}
         </p>
       )}
-      {listaVazia && (
-        <p className="texto-vazio">
-          Nenhum registro encontrado para os filtros aplicados.
-        </p>
-      )}
+      {listaVazia &&
+        (estadoVazio ? (
+          <EstadoVazio {...estadoVazio} />
+        ) : (
+          <p className="texto-vazio">
+            Nenhum registro encontrado para os filtros aplicados.
+          </p>
+        ))}
 
       {!carregando && !erro && dados.length > 0 && (
         <div className="tabela-rolagem">
