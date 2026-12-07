@@ -7,7 +7,6 @@ import Input from '@/components/Input';
 import Button from '@/components/Button';
 import { criarCategoria } from '@/services/categoryService';
 import { useAuth } from "@/contexts/AuthContext";
-import { useRouter } from "next/navigation";
 
 function mensagemDaApi(erroApi, alternativa) {
     const mensagem = erroApi.response?.data?.message;

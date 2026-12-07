@@ -43,3 +43,51 @@ export async function excluirCategoria(id,) {
     return api.delete(`/categories/${id}`);
 }
 
+export async function listarJogosDaCategoria(idCategoria, filtros = {}) {
+    const params = {};
+
+    if(filtros.page) { params.page = filtros.page; }
+    if(filtros.limit) { params.limit = filtros.limit; }
+    if(filtros.nome?.trim()) { params.nome = filtros.nome.trim(); }
+    if(typeof filtros.ativo === "boolean") { params.ativo = filtros.ativo; }
+
+    const resposta = await api.get(`/categories/${idCategoria}/games`, {params});
+    const dados = resposta.data?.data ?? resposta.data;
+
+    return Array.isArray(dados) ? dados : [];
+}
+
+export async function listarJogosDisponiveisDaCategoria(idCategoria, filtros = {}) {
+    const params = {};
+
+    if(filtros.page) { params.page = filtros.page; }
+    if(filtros.limit) { params.limit = filtros.limit; }
+    if(filtros.nome?.trim()) { params.nome = filtros.nome.trim(); }
+    if(typeof filtros.ativo === "boolean") { params.ativo = filtros.ativo; }
+
+    const resposta = await api.get(`/categories/${idCategoria}/games/available`, {params});
+    const dados = resposta.data?.data ?? resposta.data;
+
+    return Array.isArray(dados) ? dados : [];
+
+}
+
+export async function associarJogoACategoria(idCategoria, idJogo) {
+    const resposta = await api.post("/categories/games", {
+        id_categoria: Number(idCategoria),
+        id_jogo: Number(idJogo),
+    });
+
+    return resposta.data;
+}
+
+export async function desassociarJogoDaCategoria(idCategoria, idJogo) {
+    const resposta = await api.delete("/categories/games", {
+        data: {
+            id_categoria: Number(idCategoria),
+            id_jogo: Number(idJogo),
+        },
+    });
+
+    return resposta.data;
+} 
