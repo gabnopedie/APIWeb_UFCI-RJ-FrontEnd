@@ -8,19 +8,19 @@ import {
 } from "react";
 import TabelaPaginada from "@/components/TabelaPaginada";
 import EstrelasAvaliacao from "@/components/EstrelasAvaliacao";
-import { listarAvaliacoes } from "@/services/reviewService";
+import { listarAvaliacoes, excluirAvaliacao } from "@/services/reviewService";
 import EstadoVazio from "@/components/EstadoVazio";
 import ConfirmDialog from "@/components/ConfirmDialog";
-import { excluirAvaliacao } from "@/services/reviewService";
+import { useAuth } from "@/contexts/AuthContext";
 
 function mensagemApi(erroApi, alternativa) {
-    const mensagem = erroApi.response?.data?.message;
+    const mensagem = erroApi?.response?.data?.message;
 
-    if(typeof mensagem === "string") {
+    if(typeof mensagem === "string" && mensagem.trim()) {
         return mensagem;
     }
 
-    if(Array.isArray(mensagem)) {
+    if(Array.isArray(mensagem) && mensagem.length) {
         return mensagem.join(" ");
     }
 
@@ -28,6 +28,9 @@ function mensagemApi(erroApi, alternativa) {
 }
 
 export default function Reviews() {
+    const { usuario } = useAuth();
+    const ehAdmin = usuario?.role === "ADMIN";
+
     const [avaliacoes, definirAvaliacoes] = useState([]);
     const [carregando, definirCarregando] = useState(true);
     const [erro, definirErro] = useState(null);
@@ -39,17 +42,14 @@ export default function Reviews() {
     const [avaliacaoSelecionada, definirAvaliacaoSelecionada] = useState(null);
     const [excluindo, definirExcluindo] = useState(false);
 
-    useEffect(() => {
-        carregar();
-    }, []);
-
     async function carregar() {
         try {
             definirCarregando(true);
+            definirErro(null);
             
             const resposta = await listarAvaliacoes();
 
-            definirAvaliacoes(resposta.data || []);
+            definirAvaliacoes(resposta?.data || []);
         } catch (erroApi) {
             definirErro({
                 message: mensagemApi(erroApi, "Não foi possível carregar as avaliações")
@@ -58,6 +58,10 @@ export default function Reviews() {
             definirCarregando(false);
         }
     }
+    
+    useEffect(() => {
+        carregar();
+    }, []);
 
     async function confirmarExclusao() {
         if(!avaliacaoSelecionada) {
@@ -71,7 +75,7 @@ export default function Reviews() {
 
             definirAvaliacaoSelecionada(null);
 
-            carregar();
+            await carregar();
         } catch(erroApi) {
             definirErro({
                 message: mensagemApi(erroApi, "Não foi possível excluir a avaliação")
@@ -80,10 +84,6 @@ export default function Reviews() {
             definirExcluindo(false);
         }
     }
-
-    useEffect(() => {
-        carregar();
-    }, []);
 
     const dadosFiltrados = useMemo(() => {
         return [...avaliacoes].filter((avaliacao) => {
@@ -344,7 +344,7 @@ export default function Reviews() {
                             paginaAtual={paginaAtual}
                             totalPaginas={1}
                             aoMudarPagina={definirPaginaAtual}
-                            renderizarAcoes={(avaliacao) => (
+                            renderizarAcoes={(avaliacao) => ehAdmin && (
                                 <div className="acoes-cartao">
                                     <Link 
                                         href={`/reviews/${avaliacao.id}`}

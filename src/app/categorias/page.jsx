@@ -10,8 +10,10 @@ import TabelaPaginada from '@/components/TabelaPaginada';
 import {
     listarCategorias,
     excluirCategoria,
+    listarJogosDaCategoria
 } from '@/services/categoryService';
 import EstadoVazio from "@/components/EstadoVazio";
+import { useAuth } from "@/contexts/AuthContext";
 
 function mensagemDaApi(erroApi, alternativa) {
     const mensagem = erroApi.response?.data?.message;
@@ -29,26 +31,37 @@ function mensagemDaApi(erroApi, alternativa) {
 
 export default function Categorias() {
     const [ordenacao, definirOrdenacao] = useState("id");
-
     const [direcao, definirDirecao] = useState("asc");
-
     const [categorias, definirCategorias] = useState([]);
-
+    const [jogosPorCategoria, definirJogosPorCategoria] = useState({});
     const [erro, definirErro] = useState(null);
-
     const [carregando, definirCarregando] = useState(true);
-
     const [paginaAtual, definirPaginaAtual] = useState(1);
-
     const [termoBusca, definirTermoBusca] = useState("");
+
+    const { usuario } = useAuth();
+    const ehAdmin = usuario?.role === 'ADMIN';
 
     async function carregar() {
         try {
             definirCarregando(true);
+            definirErro(null);
 
-            const dados = await listarCategorias();
+            const dados = await listarCategorias({ limit: 100 });
 
             definirCategorias(dados);
+
+            const pares = await Promise.all(
+                dados.map(async (categoria) => {
+                    try {
+                        const jogos = await listarJogosDaCategoria(categoria.id, {limit: 100});
+                        return [categoria.id, jogos];
+                    } catch {
+                        return [categoria.id, []];
+                    }
+                })
+            );
+            definirJogosPorCategoria(Object.fromEntries(pares));
         } catch (erroApi) {
             definirErro({
                 message: mensagemDaApi(erroApi, "Não foi possível carregar as categorias."),
@@ -69,7 +82,7 @@ export default function Categorias() {
 
         try {
             await excluirCategoria(id);
-            carregar();
+            await carregar();
         } catch (erroApi) {
             definirErro({
                 message: mensagemDaApi(erroApi, "Não foi possível excluir esta categoria")
@@ -78,23 +91,29 @@ export default function Categorias() {
     }
 
     const dadosFiltrados = useMemo(() => {
-        return [...categorias].filter((categoria) => categoria.nome ?.toLowerCase().includes(termoBusca.toLowerCase(),),).sort((a, b) => {
-            let resultado = 0;
+        const termo = termoBusca.toLowerCase();
 
-            if(ordenacao === "id") {
-                resultado = a.id - b.id;
-            }
+        return [...categorias]
+            .filter((categoria) => {
+                const jogos = jogosPorCategoria[categoria.id] ?? [];
+                const bateNomeCategoria = categoria.nome?.toLowerCase().includes(termo);
+                const bateNomeJogo = jogos.some((jogo) => jogo.nome?.toLowerCase().includes(termo));
 
-            if(ordenacao === "nome") {
-                resultado = String(a.nome || "").toLowerCase().localeCompare(
-                    String(b.nome || "").toLowerCase(), "pt-BR",
-                );
-            }
+                return bateNomeCategoria || bateNomeJogo;
+            }).sort((a, b) => {
+                let resultado = 0;
 
-            return direcao === "asc" ? resultado : resultado * -1;
-        });
+                if(ordenacao === "id") { resultado = a.id - b.id; }
+                if(ordenacao === "nome") { 
+                    resultado = String(a.nome || "").toLowerCase().localeCompare(String(b.nome || "").toLowerCase(), "pt-BR");
+                }
+
+                return direcao === "asc" ? resultado : resultado * -1;
+            })
+                
     }, [
         categorias,
+        jogosPorCategoria,
         termoBusca,
         ordenacao,
         direcao
@@ -108,6 +127,17 @@ export default function Categorias() {
         {
             chave: "nome",
             titulo: "Nome",
+        },
+        {
+            chave: "jogos",
+            titulo: "Jogos",
+            renderizar: (categoria) => {
+                const jogos = jogosPorCategoria[categoria.id] ?? [];
+
+                if(jogos.length === 0) { return "Nenhum jogo vinculado"; }
+
+                return jogos.map((jogo) => jogo.nome).join(", ");
+            },
         },
     ];
 
@@ -127,10 +157,13 @@ export default function Categorias() {
                             Categorias
                         </h1>
                     </div>
-
-                    <Link href="/categorias/novo" className="botao-novo">
-                        Nova Categoria
-                    </Link>
+                    {
+                        ehAdmin && (
+                        <Link href="/categorias/novo" className="botao-novo">
+                            Nova Categoria
+                        </Link>
+                        )
+                    }
                 </header>
 
                 <section className="grade-estatisticas animacao-aparecer">
@@ -146,7 +179,7 @@ export default function Categorias() {
 
                 <section className="animacao-aparecer">
                 <section className="area-filtros-glass animacao-aparecer">
-                    <div className="grupo-fomrulario">
+                    <div className="grupo-formulario">
                         <label className="rotulo-padrao">
                             Ordenar por 
                         </label>
@@ -204,6 +237,7 @@ export default function Categorias() {
                         totalPaginas={1}
                         aoMudarPagina={definirPaginaAtual}
                         renderizarAcoes={(categoria) =>(
+                            ehAdmin && (
                             <div className="acoes-cartao">
 
                                 <Link 
@@ -214,13 +248,14 @@ export default function Categorias() {
                                 </Link>
 
                                 <button 
-                                    typeof="button" 
+                                    type="button" 
                                     className="botao-acao-vazado"
                                     onClick={() => remover(categoria.id)}
                                 >
                                     Excluir
                                 </button>
                             </div>
+                            )
                         )}
                     />
                     )}

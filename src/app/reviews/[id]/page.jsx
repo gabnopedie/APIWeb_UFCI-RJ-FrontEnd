@@ -5,10 +5,22 @@ import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import { buscarAvaliacaoPorId, atualizarAvaliacao } from "@/services/reviewService";
+import { useAuth } from "@/contexts/AuthContext";
+
+function mensagemApi(erroApi, alternativa) {
+    const mensagem = erroApi?.response?.data?.message;
+
+    if(typeof mensagem === "string" && mensagem.trim()) { return mensagem; }
+    if(Array.isArray(mensagem) && mensagem.length) { return mensagem.join(" "); }
+
+    return alternativa;
+}
 
 export default function EditarAvaliacao({ params }) {
     const { id } = use(params);
     const roteador = useRouter();
+    const { usuario, carregandoAuth } = useAuth();
+
     const [nota, definirNota] = useState("5");
     const [comentario, definirComentario] = useState("");
     const [carregando, definirCarregando] = useState(true);
@@ -16,25 +28,34 @@ export default function EditarAvaliacao({ params }) {
     const [erro, definirErro] = useState("");
 
     useEffect(() => {
-        async function carregar() {
-            try {
-                const avaliacao = await buscarAvaliacaoPorId(id);
-
-                definirNota(String(avaliacao.nota));
-                definirComentario(avaliacao.comentario ?? "");
-            } catch {
-                definirErro("Não foi possível carregar a avaliação");
-            } finally {~
-                definirCarregando(false);
-            }
+        if(carregandoAuth) return;
+        if(!usuario || usuario.role !== "ADMIN") {
+            roteador.push("/reviews");
+            return;
         }
+    
+    async function carregar() {
+        try {
+            definirCarregando(true);
+            const avaliacao = await buscarAvaliacaoPorId(id);
+
+            definirNota(String(avaliacao.nota));
+            definirComentario(avaliacao.comentario ?? "");
+        } catch {
+            definirErro("Não foi possível carregar a avaliação");
+        } finally {
+            definirCarregando(false);
+        }
+    }
 
         carregar();
-    }, [id]);
+    }, [id, usuario, carregandoAuth, roteador]);
+
 
     async function salvar(evento) {
         evento.preventDefault();
         try {
+            definirErro("");
             definirEnviando(true);
 
             await atualizarAvaliacao(id, {
@@ -42,12 +63,13 @@ export default function EditarAvaliacao({ params }) {
             });
 
             roteador.push("/reviews");
-        } catch {
+        } catch(erroApi) {
+            definirErro(mensagemApi(erroApi, "Não foi possível salvar as alterações."))
             definirEnviando(false);
         }
     }
 
-    if(carregando) {
+    if(carregandoAuth || carregando) {
         return (
             <main className="recipiente">
                 Carregando...
