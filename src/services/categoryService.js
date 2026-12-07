@@ -54,7 +54,11 @@ export async function listarJogosDaCategoria(idCategoria, filtros = {}) {
     const resposta = await api.get(`/categories/${idCategoria}/games`, {params});
     const dados = resposta.data?.data ?? resposta.data;
 
-    return Array.isArray(dados) ? dados : [];
+    if(!Array.isArray(dados)) {
+        return [];
+    }
+
+    return dados.map((item) => item.jogo ?? item);
 }
 
 export async function listarJogosDisponiveisDaCategoria(idCategoria, filtros = {}) {
@@ -68,7 +72,11 @@ export async function listarJogosDisponiveisDaCategoria(idCategoria, filtros = {
     const resposta = await api.get(`/categories/${idCategoria}/games/available`, {params});
     const dados = resposta.data?.data ?? resposta.data;
 
-    return Array.isArray(dados) ? dados : [];
+    if(!Array.isArray(dados)) {
+        return [];
+    }
+
+    return dados.map((item) => item.jogo ?? item);
 
 }
 

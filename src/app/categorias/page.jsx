@@ -10,6 +10,7 @@ import TabelaPaginada from '@/components/TabelaPaginada';
 import {
     listarCategorias,
     excluirCategoria,
+    listarJogosDaCategoria
 } from '@/services/categoryService';
 import EstadoVazio from "@/components/EstadoVazio";
 import { useAuth } from "@/contexts/AuthContext";
@@ -32,6 +33,7 @@ export default function Categorias() {
     const [ordenacao, definirOrdenacao] = useState("id");
     const [direcao, definirDirecao] = useState("asc");
     const [categorias, definirCategorias] = useState([]);
+    const [jogosPorCategoria, definirJogosPorCategoria] = useState({});
     const [erro, definirErro] = useState(null);
     const [carregando, definirCarregando] = useState(true);
     const [paginaAtual, definirPaginaAtual] = useState(1);
@@ -43,10 +45,23 @@ export default function Categorias() {
     async function carregar() {
         try {
             definirCarregando(true);
+            definirErro(null);
 
-            const dados = await listarCategorias();
+            const dados = await listarCategorias({ limit: 100 });
 
             definirCategorias(dados);
+
+            const pares = await Promise.all(
+                dados.map(async (categoria) => {
+                    try {
+                        const jogos = await listarJogosDaCategoria(categoria.id, {limit: 100});
+                        return [categoria.id, jogos];
+                    } catch {
+                        return [categoria.id, []];
+                    }
+                })
+            );
+            definirJogosPorCategoria(Object.fromEntries(pares));
         } catch (erroApi) {
             definirErro({
                 message: mensagemDaApi(erroApi, "Não foi possível carregar as categorias."),
@@ -76,27 +91,29 @@ export default function Categorias() {
     }
 
     const dadosFiltrados = useMemo(() => {
+        const termo = termoBusca.toLowerCase();
+
         return [...categorias]
-            .filter((categoria) => 
-                categoria.nome?.toLowerCase().includes(
-                    termoBusca.toLowerCase(),
-                ),).sort((a, b) => {
+            .filter((categoria) => {
+                const jogos = jogosPorCategoria[categoria.id] ?? [];
+                const bateNomeCategoria = categoria.nome?.toLowerCase().includes(termo);
+                const bateNomeJogo = jogos.some((jogo) => jogo.nome?.toLowerCase().includes(termo));
+
+                return bateNomeCategoria || bateNomeJogo;
+            }).sort((a, b) => {
                 let resultado = 0;
 
-                if(ordenacao === "id") {
-                    resultado = a.id - b.id;
-                }
-
-                if(ordenacao === "nome") {
-                    resultado = String(a.nome || "").toLowerCase().localeCompare(
-                        String(b.nome || "").toLowerCase(), "pt-BR",
-                    );
+                if(ordenacao === "id") { resultado = a.id - b.id; }
+                if(ordenacao === "nome") { 
+                    resultado = String(a.nome || "").toLowerCase().localeCompare(String(b.nome || "").toLowerCase(), "pt-BR");
                 }
 
                 return direcao === "asc" ? resultado : resultado * -1;
-            });
+            })
+                
     }, [
         categorias,
+        jogosPorCategoria,
         termoBusca,
         ordenacao,
         direcao
@@ -110,6 +127,17 @@ export default function Categorias() {
         {
             chave: "nome",
             titulo: "Nome",
+        },
+        {
+            chave: "jogos",
+            titulo: "Jogos",
+            renderizar: (categoria) => {
+                const jogos = jogosPorCategoria[categoria.id] ?? [];
+
+                if(jogos.length === 0) { return "Nenhum jogo vinculado"; }
+
+                return jogos.map((jogo) => jogo.nome).join(", ");
+            },
         },
     ];
 
